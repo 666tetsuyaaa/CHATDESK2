@@ -120,6 +120,9 @@ export function NavMenu({ visible, onClose, userInitial, onLogout }: NavMenuProp
   const handleResumeSession = (sessionId: string) => {
     resumeSession(sessionId);
     onClose();
+    // From Settings, Announcements or Tickets, go to the Chat screen too -
+    // otherwise the chat opened out of sight.
+    router.navigate("/");
   };
 
   const handleLogout = async () => {

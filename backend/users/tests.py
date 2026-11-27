@@ -1,3 +1,4 @@
+import re
 import os
 import shutil
 import tempfile
@@ -32,16 +33,35 @@ DEV_FALLBACK = {"REAL_EMAIL_ENABLED": False, "EMAIL_DEV_FALLBACK": True}
 REAL_EMAIL = {"REAL_EMAIL_ENABLED": True, "EMAIL_DEV_FALLBACK": False}
 
 
+SIGNUP_CODE = "123456"
+
+
 def registration(**overrides):
-    return {
+    """A complete sign-up request, with a valid emailed code already issued
+    for its email (step 1, /register/request-code/, is tested separately)."""
+    from datetime import timedelta
+
+    from django.contrib.auth.hashers import make_password
+    from django.utils import timezone
+
+    from .models import SignupCode
+
+    payload = {
         "email": "new.student@example.com",
         "password": PASSWORD,
         "first_name": "Juan",
         "last_name": "Dela Cruz",
         "school_id": "2026-00001",
         "course": "BSIT",
+        "code": SIGNUP_CODE,
+        "privacy_consent": True,
         **overrides,
     }
+    SignupCode.objects.create(
+        email=str(payload["email"]).lower().strip(), code_hash=make_password(SIGNUP_CODE),
+        expires_at=timezone.now() + timedelta(minutes=10),
+    )
+    return payload
 
 
 class LoginAndSessionTests(BaseAPITestCase):
@@ -622,3 +642,47 @@ class PasswordChangeTests(BaseAPITestCase):
 
     def test_requires_login(self):
         self.assertEqual(self.client.post(self.URL, {"current_password": "x", "new_password": "y"}, format="json").status_code, 401)
+
+
+class SignupCodeTests(BaseAPITestCase):
+    """Sign-up step 1 emails a code; step 2 needs it (and consent)."""
+
+    REQUEST = "/api/v1/auth/register/request-code/"
+
+    def _payload(self, **overrides):
+        data = {"email": "fresh@gmail.com", "password": PASSWORD, "first_name": "Ana", "last_name": "Cruz",
+                "school_id": "2026-00077", "course": "BSIT", "privacy_consent": True}
+        data.update(overrides)
+        return data
+
+    def test_request_code_emails_a_code_and_checks_fields_first(self):
+        from django.core import mail
+        with self.settings(REAL_EMAIL_ENABLED=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            bad = self.client.post(self.REQUEST, self._payload(password="password123"), format="json")
+            self.assertEqual(bad.status_code, 400)
+            self.assertIn("password", bad.data["details"])
+            self.assertEqual(len(mail.outbox), 0)
+            ok = self.client.post(self.REQUEST, self._payload(), format="json")
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["fresh@gmail.com"])
+        code = re.search(r"(\d{6})", mail.outbox[0].body).group(1)
+        created = self.client.post(REGISTER, self._payload(code=code), format="json")
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertTrue(User.objects.filter(email="fresh@gmail.com").exists())
+
+    def test_wrong_missing_or_reused_code_is_refused(self):
+        from django.core import mail
+        with self.settings(REAL_EMAIL_ENABLED=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            self.client.post(self.REQUEST, self._payload(), format="json")
+        code = re.search(r"(\d{6})", mail.outbox[0].body).group(1)
+        wrong = "000000" if code != "000000" else "111111"
+        self.assertEqual(self.client.post(REGISTER, self._payload(), format="json").status_code, 400)
+        self.assertIn("code", self.client.post(REGISTER, self._payload(code=wrong), format="json").data["details"])
+        self.assertFalse(User.objects.filter(email="fresh@gmail.com").exists())
+        self.assertEqual(self.client.post(REGISTER, self._payload(code=code), format="json").status_code, 201)
+
+    def test_consent_is_required(self):
+        response = self.client.post(REGISTER, registration(privacy_consent=False), format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("privacy_consent", response.data["details"])

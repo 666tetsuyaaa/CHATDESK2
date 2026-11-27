@@ -44,8 +44,19 @@ This is the agreed shape that the Django backend developer will build against, a
 
 ## Authentication
 
+### POST /api/v1/auth/register/request-code/
+Public. Step 1 of sign-up. Send the same body as register (below, without
+"code"); every field is checked first (400 under the field, same rules as
+register, including privacy_consent). Then a 6-digit code is emailed.
+Response 200: { "message": "We sent a 6-digit code to student@gmail.com." }
+# The code expires after 10 minutes. Asking again within 60 seconds returns
+# the same 200 without sending another email (the last code still works);
+# after that, a new code is sent and the older ones stop working. If the email can't be sent: 503 "email_failed".
+# In local development without Gmail settings the response also has
+# "dev_code" (never on the server). Throttled like register.
+
 ### POST /api/v1/auth/register/
-Public. Creates a student account. admin accounts are created manually via the Django superuser terminal by the system administrator. Note: Students can register using ANY valid email address (Gmail, Yahoo, etc.); it is not restricted to the USTP domain.
+Public. Step 2 of sign-up: creates a student account. admin accounts are created manually via the Django superuser terminal by the system administrator. Note: Students can register using ANY valid email address (Gmail, Yahoo, etc.); it is not restricted to the USTP domain.
 
 Request:
 {
@@ -54,7 +65,9 @@ Request:
   "first_name": "Jefferson",
   "last_name": "Booc",
   "school_id": "2021-00123",
-  "course": "BSIT"
+  "course": "BSIT",
+  "privacy_consent": true,
+  "code": "482913"
 }
 Response 201:
 {
@@ -74,9 +87,15 @@ Response 201:
 # error if it's already taken (same pattern as the email uniqueness check).
 # password must pass the full password rules (not too common, not all numbers,
 # not too similar to the name/email, 8+ characters) - 400 under details.password.
-# No email verification: the account is ready at once (is_email_verified is
-# always true) and the student is logged in by this response. A "Welcome to
-# ChatDesk" email (no link) is sent best effort - if Gmail fails, the account
+# privacy_consent must be true (Data Privacy Act notice) - 400 under
+# details.privacy_consent otherwise.
+# code is the 6-digit code from request-code, which proves the email is real
+# and the student's. 400 under details.code: "Enter the 6-digit code from
+# your email." (missing), "That code is not correct." (after 5 wrong tries
+# the code stops working and reads as expired), or "This code has expired. Tap \"Send a new code\"." Accounts made
+# before codes were added are unaffected. With a correct code the account is
+# ready at once (is_email_verified true) and the student is logged in by this
+# response. A "Welcome to ChatDesk" email (no link) is sent best effort - if Gmail fails, the account
 # is still created and the response is still 201.
 # Optional backend setting (off by default): ALLOWED_EMAIL_DOMAINS limits
 # registration to e.g. ustp.edu.ph (400 under details.email).
@@ -304,7 +323,7 @@ Response 201 (AI Failed, Ticket Escalation Triggered):
 {
   "log_id": 5043,
   "detected_intent": "unresolved_complex_query",
-  "reply": "I'm sorry, I couldn't find the exact procedure for that. I have automatically created a support ticket for you. An OSA staff member will review your concern shortly.",
+  "reply": "I'm sorry, I couldn't find the exact procedure for that. so I've sent your concern to the staff as a support ticket. A staff member from the Office of Student Affairs will review it and reply in your Tickets, and you'll get an email when they do.",
   "is_escalated": true,
   "is_answer": false,
   "suggested_questions": [],
@@ -509,6 +528,25 @@ PATCH,/api/v1/tickets/{ticket_id}/,admin,"Update ticket status, title, subject_c
 POST,/api/v1/tickets/{ticket_id}/follow-up/,student,"""I still need help"" on an AI-answered ticket (own tickets only - others 404). Optional { ""message"": ""..."" } (max 1000). Reopens it as pending for staff with the same ticket_code, sets reopened_at, moves the chatbot's answer into conversation_context. 400 if the ticket is already with staff. Returns the ticket."
 GET,/api/v1/tickets/{ticket_id}/messages/,all,"The ticket's conversation between student and staff, oldest first: [{ ""message_id"", ""ticket"", ""sender_role"": ""student""|""staff"", ""sender_name"", ""body"", ""created_at"" }]. Same access as the ticket (others 404). Students see staff as ""<office name> staff""; admins see the staff member's name."
 POST,/api/v1/tickets/{ticket_id}/messages/,all,"{ ""body"": ""..."" } (required, max 2000). Staff message: a pending ticket becomes active (waiting on the student) and the student is emailed the message. On a chatbot-answered ticket it becomes a staff ticket that is active: is_ai_resolved false, the chatbot's answer moved into conversation_context, resolution/resolved_at/resolved_by cleared, reopened_at set. Student message: the ticket goes back to pending for staff (a resolved one is reopened, resolved_at and resolved_by cleared, the earlier resolution kept; a ticket already pending keeps its waiting_since). Students get 400 on a chatbot-answered ticket - they use follow-up first. Throttled 10/min per user. Returns the message (201)."
+
+## Announcements
+
+GET /api/v1/announcements/ - any logged-in user, newest first, paginated.
+Each item: { "announcement_id", "title", "content", "created_by",
+"office": 3 | null, "office_name": "Office of Student Affairs" | null,
+"created_at", "updated_at" }. office null = a general announcement (shown as
+"General"). Students see every office's announcements.
+?mine=true - for an Office Admin, only their own office's announcements
+(what the dashboard lists for them).
+POST / PATCH / DELETE /api/v1/announcements/{id}/ - the Super Admin, or an
+Office Admin who belongs to an office. An Office Admin's announcements are
+always posted under their own office (the "office" field is ignored for
+them), and they can edit or delete only their own office's (403 otherwise).
+The Super Admin may set "office" to any office id or null.
+
+# Escalation reply wording: "{staff} will review it..." where {staff} is
+# "A staff member from the <office name>" when the ticket has an office, else
+# "A staff member". The same applies to the repeat-ticket reply.
 
 ## Analytics (Admin Dashboard)
 

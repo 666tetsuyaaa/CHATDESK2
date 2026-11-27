@@ -56,18 +56,15 @@ export default function TicketManagement() {
   const [overdueCount, setOverdueCount] = useState(0);
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [offices, setOffices] = useState([]);
-  const [knownCategories, setKnownCategories] = useState(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("All");
   const [officeFilter, setOfficeFilter] = useState("All");
   const [view, setView] = useState("open");
   const [page, setPage] = useState(1);
   const [expandedTicketId, setExpandedTicketId] = useState(null);
   const [answerDraft, setAnswerDraft] = useState("");
-  const [categoryDraft, setCategoryDraft] = useState("");
   const [officeDraft, setOfficeDraft] = useState("");
   const [notice, setNotice] = useState("");
   const [rowErrors, setRowErrors] = useState({});
@@ -84,7 +81,6 @@ export default function TicketManagement() {
     getTickets({
       page,
       search: debouncedSearch || undefined,
-      category: categoryFilter === "All" ? undefined : categoryFilter,
       office: officeFilter === "All" ? undefined : officeFilter,
       ...viewParams(view),
       overdue: overdueOnly ? "true" : undefined,
@@ -95,11 +91,6 @@ export default function TicketManagement() {
         setTickets(rows);
         setTotalCount(res.data.count ?? rows.length);
         setError(null);
-        setKnownCategories((prev) => {
-          const next = new Set(prev);
-          rows.forEach((t) => next.add(t.subject_category));
-          return next;
-        });
       })
       .catch((err) => {
         if (!isLatest()) return;
@@ -133,12 +124,12 @@ export default function TicketManagement() {
   useEffect(() => {
     setPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, view, categoryFilter, officeFilter, overdueOnly]);
+  }, [debouncedSearch, view, officeFilter, overdueOnly]);
 
   useEffect(() => {
     loadTickets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, debouncedSearch, view, categoryFilter, officeFilter, overdueOnly]);
+  }, [page, debouncedSearch, view, officeFilter, overdueOnly]);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -161,7 +152,6 @@ export default function TicketManagement() {
     }
     setExpandedTicketId(ticket.ticket_id);
     setAnswerDraft(ticket.is_ai_resolved ? "" : ticket.resolution ?? "");
-    setCategoryDraft(ticket.subject_category);
     setOfficeDraft(ticket.office == null ? "" : String(ticket.office));
     setReplyMode("answer");
     loadThread(ticket.ticket_id);
@@ -212,18 +202,15 @@ export default function TicketManagement() {
     if (isSending) return;
     const found = {
       resolution: requiredText(answerDraft, "Answer") ?? maxLength(answerDraft, LIMITS.resolution, "Answer"),
-      subject_category:
-        requiredText(categoryDraft, "Category") ?? maxLength(categoryDraft, LIMITS.ticketCategory, "Category"),
     };
     setRowErrors(found);
-    if (found.resolution || found.subject_category) return;
+    if (found.resolution) return;
 
     setIsSending(true);
     try {
       await updateTicket(ticketId, {
         resolution: answerDraft.trim(),
         status: "resolved",
-        subject_category: categoryDraft.trim(),
       });
       setExpandedTicketId(null);
       setAnswerDraft("");
@@ -234,20 +221,6 @@ export default function TicketManagement() {
       setRowErrors({ ...fields, general });
     } finally {
       setIsSending(false);
-    }
-  };
-
-  const handleUpdateCategory = async (ticket) => {
-    const trimmed = categoryDraft.trim();
-    const problem = requiredText(categoryDraft, "Category") ?? maxLength(categoryDraft, LIMITS.ticketCategory, "Category");
-    setRowErrors((prev) => ({ ...prev, subject_category: problem }));
-    if (problem || trimmed === ticket.subject_category) return;
-    try {
-      await updateTicket(ticket.ticket_id, { subject_category: trimmed });
-      loadTickets();
-    } catch (err) {
-      const { fields, general } = serverErrors(err, "Could not update the category.");
-      setRowErrors((prev) => ({ ...prev, ...fields, general }));
     }
   };
 
@@ -329,12 +302,6 @@ export default function TicketManagement() {
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
         </select>
-        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} aria-label="Category" className={SELECT_CLASS}>
-          <option value="All">All Categories</option>
-          {[...knownCategories].sort().map((category) => (
-            <option key={category} value={category}>{category}</option>
-          ))}
-        </select>
         {!isOfficeAdmin && (
           <select value={officeFilter} onChange={(e) => setOfficeFilter(e.target.value)} aria-label="Office" className={SELECT_CLASS}>
             <option value="All">All Offices</option>
@@ -373,7 +340,6 @@ export default function TicketManagement() {
               <tr className="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 <th className="px-5 py-3">Ticket</th>
                 <th className="px-5 py-3">From</th>
-                <th className="px-5 py-3">Category</th>
                 <th className="px-5 py-3">Office</th>
                 <th className="px-5 py-3 text-right">Status</th>
               </tr>
@@ -381,7 +347,7 @@ export default function TicketManagement() {
             <tbody>
               {tickets.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-14 text-center text-sm text-gray-500">
+                  <td colSpan={4} className="px-5 py-14 text-center text-sm text-gray-500">
                     {overdueOnly
                       ? "No overdue tickets."
                       : view === "open"
@@ -425,10 +391,9 @@ export default function TicketManagement() {
                             {ticket.student_course || "Student"}
                           </div>
                         </td>
-                        <td className="max-w-[9rem] px-5 py-3.5 text-sm text-gray-500">{ticket.subject_category}</td>
                         <td className="px-5 py-3.5 text-sm">
                           {ticket.office_name ? (
-                            <span className="inline-block max-w-[11rem] rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                            <span className="inline-block whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
                               {ticket.office_name}
                             </span>
                           ) : (
@@ -461,7 +426,7 @@ export default function TicketManagement() {
                       </tr>
                       {expandedTicketId === ticket.ticket_id && (
                         <tr className="border-b border-gray-50 bg-gray-50/60">
-                          <td colSpan={5} className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
+                          <td colSpan={4} className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                             <div className="table-row-panel">
                               <dl className="mb-3 grid grid-cols-2 gap-x-6 gap-y-1 text-xs sm:grid-cols-4">
                                 <TimelineItem label="Submitted" value={formatManila(ticket.created_at)} />
@@ -512,23 +477,6 @@ export default function TicketManagement() {
                               />
 
                               <div className="mb-3 flex flex-wrap items-start gap-4">
-                                <div>
-                                  <div className="flex items-center gap-2">
-                                    <label htmlFor={`category-${ticket.ticket_id}`} className="text-sm font-medium text-gray-600">
-                                      Category:
-                                    </label>
-                                    <input
-                                      id={`category-${ticket.ticket_id}`}
-                                      type="text"
-                                      value={categoryDraft}
-                                      onChange={(e) => setCategoryDraft(e.target.value)}
-                                      onBlur={() => handleUpdateCategory(ticket)}
-                                      aria-invalid={Boolean(rowErrors.subject_category)}
-                                      className={`w-48 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-gold/40 ${invalidInput(rowErrors.subject_category)}`}
-                                    />
-                                  </div>
-                                  <FieldError message={rowErrors.subject_category} />
-                                </div>
                                 {!isOfficeAdmin && (
                                   <div className="flex items-center gap-2">
                                     <label htmlFor={`office-${ticket.ticket_id}`} className="text-sm font-medium text-gray-600">

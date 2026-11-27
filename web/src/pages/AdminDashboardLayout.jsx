@@ -13,7 +13,7 @@ const PAGE_META = {
   "/analytics": { title: "Analytics Overview", subtitle: "Inquiry trends and ticket performance" },
   "/logs": { title: "Inquiry Logs", subtitle: "Raw chatbot conversation history" },
   "/unanswered": { title: "Unanswered Questions", subtitle: "Questions the chatbot could not answer from an FAQ" },
-  "/announcements": { title: "Announcements", subtitle: "Broadcast updates to all students" },
+  "/announcements": { title: "Announcements", subtitle: "Post updates for students, labeled with your office" },
   "/phases": { title: "Phases", subtitle: "Manage USTP calendar phases and student guidance" },
   "/offices": { title: "Offices", subtitle: "Manage offices and colleges for routing FAQs and tickets" },
   "/settings": { title: "Settings", subtitle: "Manage your account" },

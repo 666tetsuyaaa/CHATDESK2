@@ -134,6 +134,26 @@ class User(AbstractUser):
             self.tickets.update(student_course=self.course)
 
 
+class SignupCode(models.Model):
+    """
+    tbl_signup_code - the 6-digit code emailed to a new student before their
+    account is created, proving the email address is real and theirs. Only
+    the hash is stored. Keyed by email, since there is no account yet.
+    """
+
+    MAX_ATTEMPTS = 5
+
+    email = models.EmailField(db_index=True)
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = "tbl_signup_code"
+
+
 class PasswordResetCode(models.Model):
     """
     tbl_password_reset_code - short-lived 6-digit OTP emailed to a user for

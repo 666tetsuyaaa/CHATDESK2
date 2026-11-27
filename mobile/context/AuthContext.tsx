@@ -22,6 +22,9 @@ type RegisterPayload = {
   email: string;
   password: string;
   course: string;
+  privacy_consent: boolean;
+  // The 6-digit code emailed by requestSignupCode (step 2 only).
+  code?: string;
 };
 
 type AuthContextValue = {
@@ -29,6 +32,8 @@ type AuthContextValue = {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<ChatDeskUser>;
   register: (payload: RegisterPayload) => Promise<ChatDeskUser>;
+  // Sign-up step 1: checks the details and emails a 6-digit code.
+  requestSignupCode: (payload: RegisterPayload) => Promise<{ message: string; dev_code?: string }>;
   logout: () => Promise<void>;
   updateCurrentUser: (partial: Partial<ChatDeskUser>) => void;
   // True after a session died on its own (not a manual logout), so the
@@ -116,6 +121,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user as ChatDeskUser;
   };
 
+  const requestSignupCode = async (payload: RegisterPayload) => {
+    const { data } = await axiosClient.post("/auth/register/request-code/", payload);
+    return data as { message: string; dev_code?: string };
+  };
+
   const register = async (payload: RegisterPayload) => {
     const { data } = await axiosClient.post("/auth/register/", payload);
     await saveTokens(data.access, data.refresh);
@@ -145,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ currentUser, isLoading, login, register, logout, updateCurrentUser, sessionExpired, staffSignedOut }}
+      value={{ currentUser, isLoading, login, register, requestSignupCode, logout, updateCurrentUser, sessionExpired, staffSignedOut }}
     >
       {children}
     </AuthContext.Provider>

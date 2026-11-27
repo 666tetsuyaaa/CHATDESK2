@@ -10,7 +10,7 @@ const STEPS: { status: string; label: string; icon: keyof typeof MaterialIcons.g
 ];
 
 /**
- * Where a ticket with OSA staff is, at a glance: Submitted -> In progress ->
+ * Where a ticket with office staff is, at a glance: Submitted -> In progress ->
  * Resolved, with the steps reached so far filled in. (A reopened ticket is
  * back to "Submitted" - it's waiting for staff again.)
  */

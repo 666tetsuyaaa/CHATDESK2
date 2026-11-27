@@ -52,6 +52,24 @@ def send_welcome_email(user):
         pass  # already logged by deliver_email
 
 
+def send_signup_code_email(email, first_name, raw_code):
+    """Sends the sign-up code. Like send_password_reset_email: returns the code
+    only for the DEBUG fallback, raises EmailDeliveryError if sending fails."""
+    sent = deliver_email(
+        subject="Your ChatDesk sign-up code",
+        message=(
+            f"Hi {first_name},\n\n"
+            f"Your ChatDesk sign-up code is {raw_code}.\n\n"
+            "Enter it in the app to finish creating your account. It expires in 10 minutes. "
+            "If you didn't sign up for ChatDesk, you can ignore this email."
+        ),
+        recipient=email,
+    )
+    if not sent and settings.EMAIL_DEV_FALLBACK:
+        return raw_code
+    return None
+
+
 def send_password_reset_email(user, raw_code):
     """Sends the code. Returns the code itself only when EMAIL_DEV_FALLBACK
     applies (DEBUG without real email), so it can be shown in the API

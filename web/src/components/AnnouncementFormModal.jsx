@@ -5,9 +5,12 @@ import { LIMITS, hasErrors, maxLength, requiredText, serverErrors } from "../uti
 const FIELD_CLASS =
   "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold/40";
 
-export default function AnnouncementFormModal({ initialAnnouncement, onSave, onClose }) {
+export default function AnnouncementFormModal({ initialAnnouncement, offices = [], officeName = null, onSave, onClose }) {
   const [title, setTitle] = useState(initialAnnouncement?.title ?? "");
   const [content, setContent] = useState(initialAnnouncement?.content ?? "");
+  // Super Admin picks the office (or General); an Office Admin's always
+  // belongs to their own office.
+  const [office, setOffice] = useState(initialAnnouncement?.office == null ? "" : String(initialAnnouncement.office));
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
@@ -24,7 +27,9 @@ export default function AnnouncementFormModal({ initialAnnouncement, onSave, onC
 
     setIsSaving(true);
     try {
-      await onSave({ title: title.trim(), content: content.trim() });
+      const payload = { title: title.trim(), content: content.trim() };
+      if (!officeName) payload.office = office || null;
+      await onSave(payload);
       onClose();
     } catch (error) {
       const { fields, general } = serverErrors(error, "Could not save this announcement.");
@@ -45,6 +50,25 @@ export default function AnnouncementFormModal({ initialAnnouncement, onSave, onC
         <h3 className="mb-4 text-lg font-bold text-navy">
           {initialAnnouncement ? "Edit Announcement" : "Broadcast Announcement"}
         </h3>
+
+        <div className="mb-3">
+          <label htmlFor="announcement-office" className="mb-1 block text-sm text-gray-600">Posted by</label>
+          {officeName ? (
+            <p id="announcement-office" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-navy">{officeName}</p>
+          ) : (
+            <select
+              id="announcement-office"
+              value={office}
+              onChange={(e) => setOffice(e.target.value)}
+              className={FIELD_CLASS}
+            >
+              <option value="">General (all students)</option>
+              {offices.map((o) => (
+                <option key={o.office_id} value={String(o.office_id)}>{o.name}</option>
+              ))}
+            </select>
+          )}
+        </div>
 
         <div className="mb-3">
           <label htmlFor="announcement-title" className="mb-1 block text-sm text-gray-600">Title</label>

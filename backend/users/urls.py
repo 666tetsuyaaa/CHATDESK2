@@ -7,11 +7,13 @@ from .views import (
     PasswordChangeView,
     PasswordResetConfirmView,
     PasswordResetRequestView,
+    RegisterCodeRequestView,
     RegisterView,
     TokenRefreshView,
 )
 
 urlpatterns = [
+    path("register/request-code/", RegisterCodeRequestView.as_view(), name="auth-register-request-code"),
     path("register/", RegisterView.as_view(), name="auth-register"),
     path("login/", LoginView.as_view(), name="auth-login"),
     path("token/refresh/", TokenRefreshView.as_view(), name="auth-token-refresh"),

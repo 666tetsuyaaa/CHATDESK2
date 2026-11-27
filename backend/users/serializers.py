@@ -105,10 +105,17 @@ class RegisterSerializer(PersonNameMixin, serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
     course = serializers.ChoiceField(choices=CURRENT_COURSE_CHOICES)
     school_id = serializers.CharField(max_length=20)
+    # The 6-digit code emailed by /auth/register/request-code/ - checked in
+    # RegisterView, not here, so request-code can validate the same fields
+    # before any code exists.
+    code = serializers.RegexField(r"^\d{6}$", write_only=True, required=False,
+                                  error_messages={"invalid": "Enter the 6-digit code from your email."})
+    # Data Privacy Act consent, required to create the account.
+    privacy_consent = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = User
-        fields = ["email", "password", "first_name", "last_name", "course", "school_id"]
+        fields = ["email", "password", "first_name", "last_name", "course", "school_id", "code", "privacy_consent"]
 
     def validate_email(self, value):
         value = value.lower().strip()
@@ -131,9 +138,15 @@ class RegisterSerializer(PersonNameMixin, serializers.ModelSerializer):
         # Same rules password reset already enforces (common, all-numeric,
         # too similar to the name/email) - not just the 8-character minimum.
         _check_password_rules(attrs)
+        if not attrs.get("privacy_consent"):
+            raise serializers.ValidationError(
+                {"privacy_consent": ["Please agree to the data privacy notice to create an account."]}
+            )
         return attrs
 
     def create(self, validated_data):
+        validated_data.pop("code", None)
+        validated_data.pop("privacy_consent", None)
         validated_data["role"] = User.Role.STUDENT
         # No email verification step: the account is ready to use at once.
         validated_data["is_email_verified"] = True

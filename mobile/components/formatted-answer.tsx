@@ -1,4 +1,5 @@
 import { Linking, Platform, StyleSheet, Text, View, type TextStyle } from "react-native";
+import { listifyAnswer } from "../lib/answerLists";
 
 // Lays out a plain-text FAQ answer so long ones are easy to scan. The text
 // itself is never changed - only how it is shown:
@@ -118,7 +119,7 @@ function Rich({ text, style }: { text: string; style: TextStyle }) {
 }
 
 export function FormattedAnswer({ text, style }: { text: string; style: TextStyle }) {
-  const blocks = parse(text);
+  const blocks = parse(listifyAnswer(text));
   // Short single-line replies render exactly as before (plus tappable links).
   if (blocks.length <= 1 && blocks[0]?.kind !== "item") {
     return (

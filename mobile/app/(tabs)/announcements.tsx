@@ -17,6 +17,8 @@ type Announcement = {
   title: string;
   content: string;
   created_by: number;
+  // The SAS office that posted it; null = a general announcement.
+  office_name?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -145,6 +147,7 @@ export default function AnnouncementsScreen() {
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={colors.accentText} />}
           renderItem={({ item: announcement }) => (
             <View style={styles.card}>
+              <Text style={styles.cardOffice} numberOfLines={1}>{announcement.office_name ?? "General"}</Text>
               <Text style={styles.cardTitle}>{announcement.title}</Text>
               <Text style={styles.cardContent}>{announcement.content}</Text>
               <Text style={styles.cardDate}>{formatDate(announcement.created_at)}</Text>
@@ -224,6 +227,20 @@ const createStyles = (colors: ThemePalette) =>
       borderColor: colors.border,
       borderRadius: 12,
       padding: 16,
+    },
+    // Pill with the posting office's name, above the title.
+    cardOffice: {
+      alignSelf: "flex-start",
+      maxWidth: "100%",
+      overflow: "hidden",
+      fontFamily: "Montserrat_700Bold",
+      fontSize: 11,
+      color: colors.accentText,
+      backgroundColor: `${colors.accentText}1A`,
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      marginBottom: 8,
     },
     cardTitle: {
       fontFamily: "Montserrat_700Bold",
