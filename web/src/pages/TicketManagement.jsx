@@ -19,6 +19,30 @@ function displayIssue(issueDescription) {
   return match ? match[1] : issueDescription;
 }
 
+// Same note the server writes when a student asks for staff follow-up
+// (backend tickets/models.py FOLLOW_UP_NOTE).
+const FOLLOW_UP_NOTE = "Student asked for staff follow-up.";
+
+// What staff still need to answer: the student's question and, if they asked
+// for follow-up with a message, that message. Admins asked to see only this
+// first; the earlier chat stays one click away.
+function unansweredParts(ticket) {
+  const parts = [{ label: "Student's question", text: displayIssue(ticket.issue_description) }];
+  const context = ticket.conversation_context ?? "";
+  const at = context.lastIndexOf(FOLLOW_UP_NOTE);
+  if (at !== -1) {
+    const followUp = context
+      .slice(at + FOLLOW_UP_NOTE.length)
+      .split("\n")
+      .filter((line) => line.startsWith("Student: "))
+      .map((line) => line.slice("Student: ".length).trim())
+      .filter(Boolean)
+      .join("\n");
+    if (followUp) parts.push({ label: "Follow-up message", text: followUp });
+  }
+  return parts;
+}
+
 // What the list shows. Pending = waiting on staff (pending or active),
 // oldest first so the longest wait is answered first.
 const VIEW_OPTIONS = [
@@ -64,6 +88,7 @@ export default function TicketManagement() {
   const [view, setView] = useState("open");
   const [page, setPage] = useState(1);
   const [expandedTicketId, setExpandedTicketId] = useState(null);
+  const [showContext, setShowContext] = useState(false);
   const [answerDraft, setAnswerDraft] = useState("");
   const [officeDraft, setOfficeDraft] = useState("");
   const [notice, setNotice] = useState("");
@@ -151,6 +176,7 @@ export default function TicketManagement() {
       return;
     }
     setExpandedTicketId(ticket.ticket_id);
+    setShowContext(false);
     setAnswerDraft(ticket.is_ai_resolved ? "" : ticket.resolution ?? "");
     setOfficeDraft(ticket.office == null ? "" : String(ticket.office));
     setReplyMode("answer");
@@ -451,7 +477,26 @@ export default function TicketManagement() {
                                 )}
                               </dl>
 
-                              {ticket.conversation_context && (
+                              <div className="mb-3 rounded-xl border border-navy/15 bg-white px-4 py-3">
+                                {unansweredParts(ticket).map((part) => (
+                                  <div key={part.label} className="[&+&]:mt-2.5">
+                                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{part.label}</p>
+                                    <p className="whitespace-pre-wrap text-sm font-medium text-navy">{part.text}</p>
+                                  </div>
+                                ))}
+                                {ticket.conversation_context && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowContext((shown) => !shown)}
+                                    aria-expanded={showContext}
+                                    className="mt-2 text-xs font-semibold text-navy underline underline-offset-2 hover:text-navy/70"
+                                  >
+                                    {showContext ? "Hide earlier conversation" : "Show earlier conversation"}
+                                  </button>
+                                )}
+                              </div>
+
+                              {ticket.conversation_context && showContext && (
                                 <div className="mb-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
                                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
                                     {ticket.reopened_at ? "Conversation and follow-up" : "Conversation before this ticket"}

@@ -1,0 +1,282 @@
+[
+  {
+    "intent_keyword": "scholarships_offer",
+    "question_text": "What scholarships does USTP offer?",
+    "answer_content": "USTP CDO groups its financial aid into three areas:\n- Institutionally funded: Entrance, Academic Excellence, and Leadership scholarships, plus Grant-in-Aid for Minorities, ARCU, Athletic, and NSTP-ROTC scholarships.\n- Government scholarships and grants: DOST-SEI and DOST-STRAND, CHED programs (Merit, Grant-in-Aid, PESFA, and Doktor para sa Bayan), NCIP, NAPOLCOM, GSIS, City Scholars, and free tuition under RA 10931.\n- Private, foundation and corporate grants: CEPALCO, Del Monte Foundation, DBP-RISE, LANDBANK, PLDT-SMART, SM Foundation, PhilDev, ICTSI, FAST Cooperative, Lifebank, NGCP, Yokohama, Rebisco, and Philippine Sinter Corporation.\nAsk the Admission and Scholarship Office for each scholarship's requirements.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "services_guidance_office_offer",
+    "question_text": "What services does the Guidance Office offer?",
+    "answer_content": "The Guidance and Counseling Services unit supports students' mental health, adjustment to college, and personal development. It offers information, counseling, testing, follow-up, and individual inventory services.\nCore services:\n- Counseling and initial interviews: individual and mental health counseling for emotional distress, adjusting to college life, and personal concerns.\n- Testing and individual planning: assessment and planning to guide your development.\n- Career guidance and information services.\nPeer support and wellness:\n- Listening Buddies: trained student peer supporters with Mental Health First Aid (MHFA) and active listening skills who offer safe, non-judgmental support.\n- Mental health seminars and recollections, such as the T.U.L.A.Y. mental health and suicide prevention series, wellness talks, and recollections for graduating students.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "office_handles_enrollment",
+    "question_text": "Which office handles enrollment?",
+    "answer_content": "Enrollment is handled by two offices:\n- Office of the University Registrar: student registration, enrollment schedules, records, ID validation, and graduation applications.\n- Admission and Scholarship Office (ASO): applications, the entrance test (USTAT), and admission of new undergraduate, post-baccalaureate, graduate, and foreign applicants, as well as scholarships.",
+    "category": "General",
+    "office_code": "REG"
+  },
+  {
+    "intent_keyword": "arcu_art_forms",
+    "question_text": "What art forms or units are available at USTP ARCU?",
+    "answer_content": "The Arts and Culture Division (ARCU) runs programs in five art forms:\n- Dance Arts: traditional, cultural, folk, contemporary, and modern dance.\n- Musical Arts: choral singing, vocal performance, and instrumental or band music.\n- Theater Arts: stage acting, dramatic production, and theatrical performance.\n- Visual and Digital Arts: drawing, painting, graphic design, photography, and multimedia production.\n- Literary Arts: creative writing, essays, poetry, and spoken or extemporaneous speech.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_groups_audition",
+    "question_text": "What groups can students audition for in ARCU?",
+    "answer_content": "Students can audition for or join these groups under ARCU:\n- USTP Gintong Amihan Dance Troupe: the official cultural and contemporary dance group.\n- USTP Sanghimig Chorale: the official vocal and choral group.\n- Playmakers (USTP Music Organization): live band performances, instruments, and contemporary music.\n- USTP Circulo de Entablado: the resident theater and stage acting group.\n- Dibujo Visual Arts: traditional visual arts, sketching, and painting.\n- USTP University Digital Arts: multimedia, digital design, photography, and video production.\n- The Host: event hosting, public speaking, and emcee roles.\n- USTP-CDO ELITE Models: fashion, runway modeling, and cultural attire showcases.\n- Clique Point: a student arts and creative group.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_how_to_join",
+    "question_text": "How do I audition for or join a group under ARCU?",
+    "answer_content": "You must be a bona fide, officially enrolled USTP-CDO student. Then go through the group's screening or audition, which is usually held during the Week of Welcome (LAKIP) at the start of the school year. Students from any program may ask about joining; requirements depend on the group.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "medical_services_free",
+    "question_text": "Are the medical services at USTP CDO free?",
+    "answer_content": "Yes. USTP CDO offers free medical and dental services through its Health Services (Health Center) for students and employees.",
+    "category": "General",
+    "office_code": "HS"
+  },
+  {
+    "intent_keyword": "access_medical_services",
+    "question_text": "How do I access the medical services on campus?",
+    "answer_content": "Use the Health Information Management System (HIMS) portal at https://hims.ustp.edu.ph/phr/login, or contact USTP Health Services at healthservices@ustp.edu.ph or 0926 177 2748.",
+    "category": "General",
+    "office_code": "HS"
+  },
+  {
+    "intent_keyword": "medical_services_available",
+    "question_text": "What medical services are available at USTP CDO?",
+    "answer_content": "The Health Services Division and its PhilHealth-accredited clinic offer primary medical care, dental consultations, laboratory tests, outpatient medicines, and medical clearances.\n- General and specialized consultations: walk-in clinic care, family medicine, internal medicine, nurse advice, and health screenings for non-emergency cases.\n- Teleconsultation: online consultations, electronic prescriptions, and lab or imaging requests through HIMS.\n- Dental services: basic dental check-ups and consultations.",
+    "category": "General",
+    "office_code": "HS"
+  },
+  {
+    "intent_keyword": "medical_checkup_requirements",
+    "question_text": "What do I need for a medical checkup at the clinic?",
+    "answer_content": "It depends on the kind of visit.\nRegular walk-in or online checkup:\n- Your USTP ID or proof of enrollment.\n- A HIMS account (create or update your profile for your health records and teleconsultations).\nIncoming freshmen and transferees (enrollment health appraisal):\n- Chest X-ray result (PA view) taken within 6 months.\n- Medical certificate from a licensed physician saying you are fit to study.\n- PWD ID, if applicable.\n- A 2x2 ID picture and a long brown envelope.\nPhilHealth YAKAP consultation (free primary care, lab tests, and GAMOT medicines):\n- Your PhilHealth Identification Number (PIN).\n- Register the USTP-CDO Medical Clinic as your YAKAP provider through the eGovPH app, the PhilHealth portal, or at the clinic.\n- A valid government or school ID.",
+    "category": "General",
+    "office_code": "HS"
+  },
+  {
+    "intent_keyword": "scholarship_application_requirements",
+    "question_text": "What are the requirements for applying for a scholarship?",
+    "answer_content": "Most scholarships processed by the Admission and Scholarship Office require:\n- Application and identification: the completed application form, 2x2 ID photos, a valid school ID, and a PSA birth certificate.\n- Proof of enrollment: your current Certificate of Registration (COR) showing a regular load (usually at least 15 units).\n- Academic records: a certified true copy of grades or a PRISMS grade printout (continuing students), or a certified true copy of your Grade 12 report card, Form 138 (incoming freshmen).\n- Proof of financial need: your parents' or guardian's latest Income Tax Return (ITR), a BIR Certificate of Tax Exemption, or a Barangay Certificate of Indigency.\n- Good standing: a Certificate of Good Moral Character (from the Office of Student Affairs or your previous school) and a Certification of Non-Enjoyment of Other Scholarships.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "grade12_report_card_complete",
+    "question_text": "For my USTP application, does my Grade 12 report card need to have all my grades?",
+    "answer_content": "No. Your Form 138 or report card with your current Grade 12 grades doesn't need to have all your grades, as long as it has at least your 1st semester grades (or your 1st or 2nd quarter grades) and is signed by your adviser or principal.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "no_school_id_alternative",
+    "question_text": "I'm applying to USTP and don't have my senior high school ID. What can I submit instead?",
+    "answer_content": "For your USTP application, you may submit a copy of your Certificate of Enrollment instead of your senior high school ID. Make sure it clearly shows your year level (Grade 12) and the current school year.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "nso_live_birth_accepted",
+    "question_text": "Is a Certificate of Live Birth from the Civil Registry or NSO accepted?",
+    "answer_content": "No. Only a birth certificate issued by the Philippine Statistics Authority (PSA) is accepted.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "certificate_parents_unemployed",
+    "question_text": "What certificate do I submit if my parents or guardian are unemployed?",
+    "answer_content": "Request a copy of a Certificate of Exemption from the Bureau of Internal Revenue (BIR).",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "certificate_parents_employed",
+    "question_text": "What certificate do I submit if my parents or guardian are employed?",
+    "answer_content": "Request a copy of the Certificate of Compensation Payment/Tax Withheld (BIR Form No. 2316) from your parent's or guardian's employer.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "certificate_parents_self_employed",
+    "question_text": "What certificate do I submit if my parents or guardian are self-employed?",
+    "answer_content": "Request a copy of the Annual Income Tax Return (BIR Form No. 1701 A) or the Quarterly Income Tax Return (BIR Form No. 1701 Q) from the Bureau of Internal Revenue (BIR).",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "certificate_parents_ofw",
+    "question_text": "What certificate do I submit if my parents or guardian are OFWs?",
+    "answer_content": "You can submit a proof of income or remittance, as long as it shows the monthly and annual salary.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "what_is_ustat",
+    "question_text": "What is USTAT 2.0?",
+    "answer_content": "The University of Science and Technology Admission Test (USTAT) 2.0 is USTP's admission exam for incoming applicants. It is designed around the programs offered by the different colleges and measures an applicant's aptitude in the cognitive and non-cognitive domains, based on the university's graduate attributes. These domains are the main basis for evaluating applicants, in line with USTP's RA 10919 mandate as the flagship in science, technology, engineering, and agriculture.",
+    "category": "General",
+    "office_code": "ASO"
+  },
+  {
+    "intent_keyword": "guidance_visit_without_serious_problem",
+    "question_text": "Can I visit the Guidance Office even if I don't have a serious problem?",
+    "answer_content": "Yes. Guidance services are part of student development and are not only for students with serious difficulties. You may approach the office for general guidance and support.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_academic_help",
+    "question_text": "Does the Guidance Office help with academic concerns?",
+    "answer_content": "Yes. The office provides guidance that helps students with their academic development, adjustment, and educational concerns.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_individual_inventory",
+    "question_text": "What is an individual inventory service?",
+    "answer_content": "It means collecting and keeping relevant student information so the Guidance Office can understand each student's needs and give the right guidance services.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_follow_up",
+    "question_text": "Can I ask the Guidance Office for follow-up assistance?",
+    "answer_content": "Yes. Follow-up is one of the services of the Guidance Services Unit. Contact the office to ask about the process.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_not_only_academic",
+    "question_text": "Is counseling only for students with academic problems?",
+    "answer_content": "No. Guidance and counseling support student development more broadly. You may approach the office about any of your concerns.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_who_can_avail",
+    "question_text": "Who can avail of the Guidance Office's services?",
+    "answer_content": "Guidance services are for USTP students. Transferees and returning students may also ask the office about the services and procedures that apply to them.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_general_student_services",
+    "question_text": "Can I ask the Guidance Office where to bring a student concern?",
+    "answer_content": "Yes. The office provides information services. Its staff can guide you or tell you which office handles your concern.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_purpose",
+    "question_text": "What is the purpose of the Guidance Services Unit?",
+    "answer_content": "It helps students in their educational and personal development through guidance and support services.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_career_preparation",
+    "question_text": "Where can I get help with career preparation?",
+    "answer_content": "You may ask the Guidance Office about career guidance. For career placement and employment assistance, you can also contact the USTP Career Center.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_bring_id",
+    "question_text": "Do I need to bring my student ID when visiting the Guidance Office?",
+    "answer_content": "It's best to bring your valid student ID for identification. Ask the office if anything else is needed.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "guidance_info_class_activity",
+    "question_text": "Can I ask the Guidance Office for information for a class activity?",
+    "answer_content": "Yes. You may contact the office to request general information for academic activities, following its guidelines.",
+    "category": "General",
+    "office_code": "GCS"
+  },
+  {
+    "intent_keyword": "arcu_what_is",
+    "question_text": "What is the Arts and Culture Office (ARCU)?",
+    "answer_content": "The Arts and Culture Division (ARCU) promotes and develops students' talents in arts and culture through cultural programs, activities, and initiatives.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_activities",
+    "question_text": "What activities does ARCU organize?",
+    "answer_content": "ARCU supports cultural presentations, artistic activities, and programs that promote Filipino and local cultural heritage. Check official USTP and ARCU announcements for upcoming events.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_student_organizations",
+    "question_text": "Does ARCU support student organizations?",
+    "answer_content": "Yes. ARCU handles student organization activities that involve arts and cultural programs. Organizations may coordinate with ARCU about events under its responsibility.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_fundraising",
+    "question_text": "Can organizations hold fundraising activities for cultural events?",
+    "answer_content": "Yes, following university policies and approval procedures. Coordinate with ARCU (or the appropriate office) and submit a project proposal with the supporting documents for approval before the activity.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_proposal_lead_time",
+    "question_text": "How early should an organization submit an event proposal?",
+    "answer_content": "For major fundraising activities, the Student Handbook requires the proposal at least one month before the event. Confirm the requirements for other activities with ARCU.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_indigenous_culture",
+    "question_text": "Does ARCU promote local, indigenous, and Mindanao culture?",
+    "answer_content": "Yes. USTP's mandate includes promoting and preserving local practices, rites, and indigenous traditions, especially those of Mindanao. Ask ARCU about related activities you can join.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_external_performers",
+    "question_text": "Can we invite external performers or cultural groups to a USTP event?",
+    "answer_content": "Yes, but the organization must coordinate with ARCU and the appropriate university offices for the event's approval and requirements first.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_sponsors_before_approval",
+    "question_text": "Can our organization look for sponsors before the activity is approved?",
+    "answer_content": "No. Under the Student Handbook's major fundraising procedures, you must get the required approval before soliciting sponsors.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_fundraising_financial_report",
+    "question_text": "When should we submit the financial report for a fundraising activity?",
+    "answer_content": "The organization's treasurer must submit a financial report, attested by the moderator, within two weeks after the activity ends.",
+    "category": "General",
+    "office_code": "ARCU"
+  },
+  {
+    "intent_keyword": "arcu_register_tickets",
+    "question_text": "Do organizations need to register fundraising tickets?",
+    "answer_content": "Yes. Fundraising tickets, including complimentary tickets, must be pre-numbered and registered with the appropriate office.",
+    "category": "General",
+    "office_code": "ARCU"
+  }
+]
