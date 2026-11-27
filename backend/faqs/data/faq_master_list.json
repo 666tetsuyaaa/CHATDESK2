@@ -794,7 +794,7 @@
   {
     "intent_keyword": "scholarships_offer",
     "question_text": "What scholarships does USTP offer?",
-    "answer_content": "The University provides various scholarships and educational assistance or grants, provided by law, by external sponsors, and by the University. The handbook does not list them and refers students to the Scholarship Handbook.",
+    "answer_content": "USTP CDO groups its financial aid into three areas:\n- Institutionally funded: Entrance, Academic Excellence, and Leadership scholarships, plus Grant-in-Aid for Minorities, ARCU, Athletic, and NSTP-ROTC scholarships.\n- Government scholarships and grants: DOST-SEI and DOST-STRAND, CHED programs (Merit, Grant-in-Aid, PESFA, and Doktor para sa Bayan), NCIP, NAPOLCOM, GSIS, City Scholars, and free tuition under RA 10931.\n- Private, foundation and corporate grants: CEPALCO, Del Monte Foundation, DBP-RISE, LANDBANK, PLDT-SMART, SM Foundation, PhilDev, ICTSI, FAST Cooperative, Lifebank, NGCP, Yokohama, Rebisco, and Philippine Sinter Corporation.\nAsk the Admission and Scholarship Office for each scholarship's requirements.",
     "category": "Scholarship",
     "office_code": "ASO",
     "document_no": "68",
@@ -1634,7 +1634,7 @@
   {
     "intent_keyword": "services_guidance_office_offer",
     "question_text": "What services does the Guidance Office offer?",
-    "answer_content": "The Guidance Services Unit offers information, counseling, testing, follow-up, and individual inventory services, among others.",
+    "answer_content": "The Guidance and Counseling Services unit supports students' mental health, adjustment to college, and personal development. It offers information, counseling, testing, follow-up, and individual inventory services.\nCore services:\n- Counseling and initial interviews: individual and mental health counseling for emotional distress, adjusting to college life, and personal concerns.\n- Testing and individual planning: assessment and planning to guide your development.\n- Career guidance and information services.\nPeer support and wellness:\n- Listening Buddies: trained student peer supporters with Mental Health First Aid (MHFA) and active listening skills who offer safe, non-judgmental support.\n- Mental health seminars and recollections, such as the T.U.L.A.Y. mental health and suicide prevention series, wellness talks, and recollections for graduating students.",
     "category": "General",
     "office_code": "GCS",
     "document_no": "142",
