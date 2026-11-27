@@ -87,7 +87,7 @@ export default function LoginScreen() {
         <Text style={styles.label}>Email</Text>
         <TextInput
           style={[styles.input, invalid("email")]}
-          placeholder="you@ustp.edu.ph"
+          placeholder="you@gmail.com"
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           keyboardType="email-address"
@@ -172,6 +172,10 @@ const createStyles = (colors: ThemePalette) =>
       paddingHorizontal: 28,
       paddingTop: 28,
       paddingBottom: 32,
+      // On a computer the form stays a readable width, centered.
+      width: "100%",
+      maxWidth: 480,
+      alignSelf: "center",
     },
     heading: {
       fontSize: 24,

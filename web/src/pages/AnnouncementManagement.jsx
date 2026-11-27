@@ -12,6 +12,8 @@ import { ErrorState, LoadingState } from "../components/PageState.jsx";
 import ScrollTable from "../components/ScrollTable.jsx";
 import Pagination, { pageSlice } from "../components/Pagination.jsx";
 import { formatManilaDate } from "../utils/dates.js";
+import { getOffices } from "../api/offices.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function AnnouncementManagement() {
   const [announcements, setAnnouncements] = useState([]);
@@ -24,10 +26,14 @@ export default function AnnouncementManagement() {
   const [toastMessage, setToastMessage] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const { currentUser } = useAuth();
+  const isOfficeAdmin = currentUser?.role === "office_admin";
+  const [offices, setOffices] = useState([]);
 
   const loadAnnouncements = () => {
     setIsLoading(true);
-    getAnnouncements()
+    // An Office Admin manages only their own office's announcements.
+    getAnnouncements(isOfficeAdmin ? { mine: "true" } : {})
       .then((res) => setAnnouncements(res.data.results ?? res.data))
       .catch(() => setError("Could not load announcements."))
       .finally(() => setIsLoading(false));
@@ -35,6 +41,12 @@ export default function AnnouncementManagement() {
 
   useEffect(() => {
     loadAnnouncements();
+    if (!isOfficeAdmin) {
+      getOffices()
+        .then((res) => setOffices(res.data.results ?? res.data))
+        .catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const visibleAnnouncements = useMemo(() => {
@@ -123,6 +135,7 @@ export default function AnnouncementManagement() {
             <tr className="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
               <th className="px-5 py-3">Title</th>
               <th className="px-5 py-3">Content</th>
+              <th className="px-5 py-3">Office</th>
               <th className="px-5 py-3">Posted</th>
               <th className="px-5 py-3 text-right">Actions</th>
             </tr>
@@ -130,7 +143,7 @@ export default function AnnouncementManagement() {
           <tbody>
             {visibleAnnouncements.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-5 py-14 text-center text-sm text-gray-500">
+                <td colSpan={5} className="px-5 py-14 text-center text-sm text-gray-500">
                   No announcements yet.
                 </td>
               </tr>
@@ -143,6 +156,11 @@ export default function AnnouncementManagement() {
                   <td className="px-5 py-3.5 font-medium">{announcement.title}</td>
                   <td className="max-w-md px-5 py-3.5 truncate text-gray-500">
                     {announcement.content}
+                  </td>
+                  <td className="px-5 py-3.5 text-sm">
+                    <span className="whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                      {announcement.office_name ?? "General"}
+                    </span>
                   </td>
                   <td className="px-5 py-3.5 text-gray-500">
                     {formatManilaDate(announcement.created_at)}
@@ -198,6 +216,8 @@ export default function AnnouncementManagement() {
       {isModalOpen && (
         <AnnouncementFormModal
           initialAnnouncement={editingAnnouncement}
+          offices={offices}
+          officeName={isOfficeAdmin ? currentUser?.office_name : null}
           onSave={handleSave}
           onClose={() => setIsModalOpen(false)}
         />

@@ -249,7 +249,7 @@ export default function InquiryLogs() {
                   </td>
                   <td className="px-5 py-3.5 text-sm">
                     {log.office_name ? (
-                      <span className="inline-block max-w-[11rem] rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                      <span className="inline-block whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
                         {log.office_name}
                       </span>
                     ) : (

@@ -42,7 +42,8 @@ export default function FaqFormModal({ initialFaq, prefill, offices, hideOfficeF
   const [intentKeyword, setIntentKeyword] = useState(start?.intent_keyword ?? "");
   const [questionText, setQuestionText] = useState(start?.question_text ?? "");
   const [answerContent, setAnswerContent] = useState(start?.answer_content ?? "");
-  const [category, setCategory] = useState(start?.category ?? CATEGORIES[0]);
+  // Categories are no longer shown; new FAQs are filed under General.
+  const category = start?.category ?? "General";
   const [office, setOffice] = useState(start?.office ?? "");
   // A new FAQ's keyword follows the question until staff type their own;
   // an existing FAQ's keyword is never changed for them.
@@ -116,16 +117,6 @@ export default function FaqFormModal({ initialFaq, prefill, offices, hideOfficeF
           <FieldError message={errors.answer_content} />
         </div>
 
-        <label className="mb-1 block text-sm text-gray-600">Category</label>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold/40"
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
 
         {!hideOfficeField && (
           <>

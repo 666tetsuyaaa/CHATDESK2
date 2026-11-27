@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { isMissingPage, useLatestLoad } from "../utils/latestLoad.js";
-import { createFaq, deleteFaq, getFaqCategoryCounts, getFaqs, updateFaq } from "../api/faqs.js";
+import { createFaq, deleteFaq, getFaqs, updateFaq } from "../api/faqs.js";
 import { getOffices } from "../api/offices.js";
-import FaqFormModal, { CATEGORIES } from "../components/FaqFormModal.jsx";
+import FaqFormModal from "../components/FaqFormModal.jsx";
 import Pagination from "../components/Pagination.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import Toast from "../components/Toast.jsx";
@@ -15,7 +15,6 @@ export default function FaqManagement() {
   const isOfficeAdmin = currentUser?.role === "office_admin";
   const [faqs, setFaqs] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [categoriesInUse, setCategoriesInUse] = useState(0);
   const [offices, setOffices] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,7 +25,6 @@ export default function FaqManagement() {
   const [toastMessage, setToastMessage] = useState("");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("All");
   const [officeFilter, setOfficeFilter] = useState("All");
   const [page, setPage] = useState(1);
 
@@ -37,7 +35,6 @@ export default function FaqManagement() {
     getFaqs({
       page,
       search: debouncedSearch || undefined,
-      category: categoryFilter === "All" ? undefined : categoryFilter,
       office: officeFilter === "All" ? undefined : officeFilter === "Unassigned" ? "unassigned" : officeFilter,
     })
       .then((res) => {
@@ -56,14 +53,6 @@ export default function FaqManagement() {
       });
   };
 
-  // One request for every category's count (it used to be a list per category).
-  const loadCategoriesInUse = () => {
-    getFaqCategoryCounts()
-      .then(({ data }) => {
-        setCategoriesInUse(data.filter((row) => CATEGORIES.includes(row.category) && row.count > 0).length);
-      })
-      .catch(() => {});
-  };
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedSearch(search), 300);
@@ -73,15 +62,14 @@ export default function FaqManagement() {
   useEffect(() => {
     setPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, categoryFilter, officeFilter]);
+  }, [debouncedSearch, officeFilter]);
 
   useEffect(() => {
     loadFaqs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, debouncedSearch, categoryFilter, officeFilter]);
+  }, [page, debouncedSearch, officeFilter]);
 
   useEffect(() => {
-    loadCategoriesInUse();
     getOffices()
       .then((res) => setOffices(res.data.results ?? res.data))
       .catch(() => {});
@@ -94,7 +82,6 @@ export default function FaqManagement() {
       await deleteFaq(pendingDeleteFaq.faq_id);
       setPendingDeleteFaq(null);
       loadFaqs();
-      loadCategoriesInUse();
     } catch (err) {
       setPendingDeleteFaq(null);
       setToastMessage(err.response?.data?.message || "Could not delete this FAQ. Please try again.");
@@ -109,7 +96,6 @@ export default function FaqManagement() {
       await createFaq(payload);
     }
     loadFaqs();
-    loadCategoriesInUse();
   };
 
   if (isLoading && faqs.length === 0) return <LoadingState label="Loading FAQs..." />;
@@ -117,7 +103,7 @@ export default function FaqManagement() {
 
   return (
     <section>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:max-w-sm sm:gap-4">
         <StatTile
           label="Total FAQs"
           value={totalCount}
@@ -125,20 +111,6 @@ export default function FaqManagement() {
           icon={
             <path
               d="M9 9a3 3 0 1 1 4 2.83c-.6.25-1 .85-1 1.5V14M12 17.5h.01M4 5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4 3V6a1 1 0 0 1 1-1Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          }
-        />
-        <StatTile
-          label="Categories in Use"
-          value={categoriesInUse}
-          accentClass="bg-gold/15 text-gold-ink"
-          icon={
-            <path
-              d="M4 6h16M4 12h16M4 18h7"
               stroke="currentColor"
               strokeWidth="1.8"
               strokeLinecap="round"
@@ -157,18 +129,6 @@ export default function FaqManagement() {
           placeholder="Search"
           className="rounded-full border border-gray-200 px-4 py-1.5 text-sm text-navy placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gold/40"
         />
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-full border border-gray-200 px-3 py-1.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-gold/40"
-        >
-          <option value="All">All Categories</option>
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
         {!isOfficeAdmin && (
           <select
             value={officeFilter}
@@ -202,7 +162,6 @@ export default function FaqManagement() {
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
               <th className="px-5 py-3">Question</th>
-              <th className="px-5 py-3">Category</th>
               <th className="px-5 py-3">Office</th>
               <th className="px-5 py-3 text-right">Actions</th>
             </tr>
@@ -210,7 +169,7 @@ export default function FaqManagement() {
           <tbody>
             {faqs.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-5 py-14 text-center text-sm text-gray-500">
+                <td colSpan={3} className="px-5 py-14 text-center text-sm text-gray-500">
                   No FAQs yet.
                 </td>
               </tr>
@@ -221,11 +180,6 @@ export default function FaqManagement() {
                   className="border-b border-gray-50 text-navy transition-colors last:border-0 hover:bg-gray-50/80"
                 >
                   <td className="px-5 py-3.5">{faq.question_text}</td>
-                  <td className="px-5 py-3.5">
-                    <span className="whitespace-nowrap rounded-full bg-navy/5 px-2.5 py-0.5 text-xs font-medium text-navy">
-                      {faq.category}
-                    </span>
-                  </td>
                   <td className="px-5 py-3.5 text-sm">
                     {faq.office_name ? (
                       <span className="whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">

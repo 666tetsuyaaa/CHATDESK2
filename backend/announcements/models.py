@@ -11,6 +11,11 @@ class Announcement(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="announcements",
     )
+    # The office that posted it; null = a general announcement from the
+    # Super Admin. Office Admins can only post for their own office.
+    office = models.ForeignKey(
+        "offices.Office", on_delete=models.SET_NULL, null=True, blank=True, related_name="announcements",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

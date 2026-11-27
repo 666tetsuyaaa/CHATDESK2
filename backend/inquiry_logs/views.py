@@ -17,7 +17,9 @@ from users.permissions import IsOfficeStaff, IsStudent
 
 from .models import ESCALATED_INTENT, InquiryLog
 from .serializers import ChatAskSerializer, InquiryLogFeedbackSerializer, InquiryLogSerializer
-from .services import MORE_QUESTIONS_NOTE, answer_message, duplicate_result, exact_repeat_ticket, format_turns
+from .services import (
+    MORE_QUESTIONS_NOTE, answer_message, duplicate_result, exact_repeat_ticket, format_turns, staff_phrase,
+)
 from .unanswered import MAX_LOGS, UNANSWERED_INTENTS, group_unanswered
 
 UNANSWERED_DEFAULT_DAYS = 90
@@ -94,6 +96,8 @@ class ChatAskView(APIView):
             if repeat is not None:
                 result = {**duplicate_result(repeat), "question": result["question"]}
 
+        if result["detected_intent"] == ESCALATED_INTENT:
+            result = {**result, "reply": result["reply"].format(staff=staff_phrase(office))}
         log = InquiryLog.objects.create(
             user=user,
             office=office,

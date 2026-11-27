@@ -45,11 +45,7 @@ export default function App() {
         <Route path="unanswered" element={<UnansweredQuestions />} />
         <Route
           path="announcements"
-          element={
-            <SuperAdminRoute>
-              <AnnouncementManagement />
-            </SuperAdminRoute>
-          }
+          element={<AnnouncementManagement />}
         />
         <Route
           path="phases"

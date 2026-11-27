@@ -15,7 +15,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView as BaseTokenRefreshView
 
 from .colleges import college_list
-from .models import PasswordResetCode, User
+from .models import PasswordResetCode, SignupCode, User
 from .permissions import IsAdmin
 from .serializers import (
     ActiveUserTokenRefreshSerializer,
@@ -35,6 +35,7 @@ from .services import (
     revoke_all_refresh_tokens,
     send_password_reset_email,
     send_welcome_email,
+    send_signup_code_email,
 )
 from .throttles import EmailRateThrottle
 
@@ -43,8 +44,55 @@ RESET_CODE_COOLDOWN = timedelta(seconds=60)
 GENERIC_REQUEST_MESSAGE = "If that email is registered, a password reset code has been sent."
 
 
+SIGNUP_CODE_LIFETIME = timedelta(minutes=10)
+SIGNUP_CODE_COOLDOWN = timedelta(seconds=60)
+
+
+def _code_error(message):
+    return Response(
+        {"error": "validation_error", "message": "Invalid request parameters.", "details": {"code": [message]}},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+class RegisterCodeRequestView(APIView):
+    """POST /api/v1/auth/register/request-code/ - public. Sign-up step 1:
+    checks every sign-up field (so a bad password or a taken email shows up
+    now, not after the code), then emails a 6-digit code to the address."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
+
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"]
+        response_data = {"message": f"We sent a 6-digit code to {email}."}
+        if SignupCode.objects.filter(email=email, created_at__gt=timezone.now() - SIGNUP_CODE_COOLDOWN).exists():
+            # A code went out less than a minute ago - that one still works.
+            return Response(response_data, status=status.HTTP_200_OK)
+        raw_code = f"{secrets.randbelow(1_000_000):06d}"
+        try:
+            with transaction.atomic():
+                SignupCode.objects.filter(email=email, is_used=False).update(is_used=True)
+                SignupCode.objects.create(
+                    email=email, code_hash=make_password(raw_code), expires_at=timezone.now() + SIGNUP_CODE_LIFETIME
+                )
+                dev_code = send_signup_code_email(email, serializer.validated_data["first_name"], raw_code)
+        except EmailDeliveryError:
+            return Response(
+                {"error": "email_failed", "message": "We couldn't send the code right now. Please try again in a few minutes."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if dev_code:
+            response_data["dev_code"] = dev_code
+        return Response(response_data, status=status.HTTP_200_OK)
+
+
 class RegisterView(generics.CreateAPIView):
-    """POST /api/v1/auth/register/ - public. Creates a student account."""
+    """POST /api/v1/auth/register/ - public. Sign-up step 2: the same fields
+    plus the emailed code; creates the student account."""
 
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
@@ -55,7 +103,25 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
+        email = serializer.validated_data["email"]
+        code = serializer.validated_data.get("code")
+        if not code:
+            return _code_error("Enter the 6-digit code from your email.")
+        signup_code = (
+            SignupCode.objects.filter(
+                email=email, is_used=False, expires_at__gt=timezone.now(), attempts__lt=SignupCode.MAX_ATTEMPTS
+            )
+            .order_by("-created_at")
+            .first()
+        )
+        if signup_code is None:
+            return _code_error("This code has expired. Tap \"Send a new code\".")
+        if not check_password(code, signup_code.code_hash):
+            SignupCode.objects.filter(pk=signup_code.pk).update(attempts=F("attempts") + 1)
+            return _code_error("That code is not correct.")
+        with transaction.atomic():
+            SignupCode.objects.filter(email=email, is_used=False).update(is_used=True)
+            user = serializer.save()
         # A thank-you email. Best effort - if Gmail is down the student still
         # gets their account and is logged in.
         send_welcome_email(user)

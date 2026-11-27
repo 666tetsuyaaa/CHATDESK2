@@ -97,7 +97,7 @@ export default function StudentChatScreen() {
     const ok = await requestStaffFollowUp(ticketId);
     setFollowUpTicketId(null);
     if (!ok) {
-      Alert.alert("Couldn't reach OSA staff", "Please check your connection and try again.");
+      Alert.alert("Couldn't reach the office staff", "Please check your connection and try again.");
     }
   };
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -403,7 +403,7 @@ export default function StudentChatScreen() {
               prefetchPopular();
             }}
             accessibilityRole="button"
-            accessibilityLabel={selectedOffice ? `Category: ${selectedOffice.name}` : "Choose a category"}
+            accessibilityLabel={selectedOffice ? `Office: ${selectedOffice.name}` : "Choose an office"}
             hitSlop={8}
           >
             <WebHitArea slop={8} />
@@ -693,7 +693,7 @@ export default function StudentChatScreen() {
                             disabled={followUpTicketId === item.ticketId}
                             hitSlop={8}
                             accessibilityRole="button"
-                            accessibilityLabel="Still need help? Send this question to OSA staff"
+                            accessibilityLabel="Still need help? Send this question to the office staff"
                           >
                             <WebHitArea slop={8} />
                             {followUpTicketId === item.ticketId ? (
@@ -708,7 +708,7 @@ export default function StudentChatScreen() {
                         ) : null}
                       </View>
                     ) : null}
-                    {/* A ticket with OSA staff: escalations, repeats, and ChatDesk
+                    {/* A ticket with office staff: escalations, repeats, and ChatDesk
                         answers the student asked staff to follow up on. */}
                     {item.role === "assistant" && item.ticketId && !item.ticketAiResolved ? (
                       <View style={styles.ticketCard}>
@@ -724,7 +724,7 @@ export default function StudentChatScreen() {
                           </View>
                         </View>
                         {item.canRate ? (
-                          <Text style={styles.ticketRowHint}>Sent to OSA staff - they&apos;ll reply in your Tickets.</Text>
+                          <Text style={styles.ticketRowHint}>Sent to the office staff - they&apos;ll reply in your Tickets.</Text>
                         ) : null}
                         <Pressable
                           style={({ pressed }) => [styles.viewTicketButton, pressed && styles.viewTicketButtonPressed]}
@@ -870,7 +870,7 @@ export default function StudentChatScreen() {
                 style={styles.disclaimer}
                 onLayout={(e) => setDisclaimerSpace(e.nativeEvent.layout.height + DISCLAIMER_MARGIN)}
               >
-                ChatDesk can make mistakes. Check important info with OSA.
+                ChatDesk can make mistakes. Check important info with the office concerned.
               </Text>
             ) : null}
           </View>

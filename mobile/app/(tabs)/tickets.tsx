@@ -105,7 +105,7 @@ export default function TicketsScreen() {
   const [viewingTicket, setViewingTicket] = useState<Ticket | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Every ChatDesk answer is also a ticket now - kept on its own tab so the
-  // tickets with OSA staff don't get buried.
+  // tickets with office staff don't get buried.
   const [filter, setFilter] = useState<TicketFilter>("staff");
   const [isRequestingFollowUp, setIsRequestingFollowUp] = useState(false);
   const [followUpError, setFollowUpError] = useState<string | null>(null);
@@ -274,7 +274,7 @@ export default function TicketsScreen() {
       setFilter("staff");
       loadTickets();
     } catch (error: any) {
-      setFollowUpError(error.response?.data?.message ?? "Couldn't reach OSA staff. Please try again.");
+      setFollowUpError(error.response?.data?.message ?? "Couldn't reach the office staff. Please try again.");
     } finally {
       setIsRequestingFollowUp(false);
     }
@@ -418,7 +418,7 @@ export default function TicketsScreen() {
           </Text>
           <Text style={styles.centerState}>
             {filter === "staff"
-              ? "No tickets with OSA staff right now - ask ChatDesk anything to get started."
+              ? "No tickets with office staff right now - ask ChatDesk anything to get started."
               : "Questions ChatDesk answers instantly are saved here as tickets."}
           </Text>
         </ScrollView>
@@ -584,7 +584,7 @@ export default function TicketsScreen() {
                     </>
                   ) : !viewingTicket.is_ai_resolved && thread.length === 0 && !threadFailed ? (
                     <Text style={styles.waitingNote}>
-                      OSA staff will reply here. You&apos;ll also get an email when they do.
+                      The office staff will reply here. You&apos;ll also get an email when they do.
                     </Text>
                   ) : null}
 
@@ -642,14 +642,14 @@ export default function TicketsScreen() {
                   {viewingTicket.is_ai_resolved ? (
                     <View style={styles.followUpBox}>
                       <Text style={styles.followUpText}>
-                        Didn&apos;t fully answer your question? OSA staff can follow up on this same ticket.
+                        Didn&apos;t fully answer your question? The office staff can follow up on this same ticket.
                       </Text>
                       <Pressable
                         style={({ pressed }) => [styles.followUpButton, pressed && styles.followUpButtonPressed]}
                         onPress={() => handleFollowUp(viewingTicket)}
                         disabled={isRequestingFollowUp}
                         accessibilityRole="button"
-                        accessibilityLabel="I still need help - send this to OSA staff"
+                        accessibilityLabel="I still need help - send this to the office staff"
                       >
                         {isRequestingFollowUp ? (
                           <ActivityIndicator size="small" color={colors.accentText} />
@@ -671,12 +671,12 @@ export default function TicketsScreen() {
                       <TextInput
                         value={reply}
                         onChangeText={setReply}
-                        placeholder="Message OSA staff..."
+                        placeholder="Message the office staff..."
                         placeholderTextColor={colors.textMuted}
                         style={styles.replyInput}
                         multiline
                         maxLength={MESSAGE_MAX_LENGTH}
-                        accessibilityLabel="Message to OSA staff"
+                        accessibilityLabel="Message to the office staff"
                         onFocus={() =>
                           setTimeout(() => modalScrollRef.current?.scrollToEnd({ animated: true }), 250)
                         }

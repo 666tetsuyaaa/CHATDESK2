@@ -39,15 +39,16 @@ from .models import (
 
 MODEL = "gpt-5.6-luna"
 
+# "{staff}" becomes "A staff member from the Registrar" (the ticket's office)
+# or "A staff member" - see staff_phrase(), filled in when the ticket is saved.
 ESCALATION_REPLY = (
-    "I'm sorry, I couldn't find the exact procedure for that. "
-    "I have automatically created a support ticket for you. "
-    "An OSA staff member will review your concern shortly."
+    "I'm sorry, I don't have an answer for that yet, so I've sent your concern to the staff as a support "
+    "ticket. {staff} will review it and reply in your Tickets, and you'll get an email when they do."
 )
 
 FOLLOW_UP_REPLY = (
     "That's everything I have on this for now. Feel free to ask another question. If my answer didn't solve "
-    "it, tap \"Still need help?\" under it and an OSA staff member will follow up."
+    "it, tap \"Still need help?\" under it and a staff member will follow up."
 )
 
 GREETING_REPLY = (
@@ -58,9 +59,9 @@ GREETING_REPLY = (
 # Tickets come from real concerns and the "Still need help?" button - never
 # from a message that just says to make one (see the classifier prompt).
 STAFF_REQUEST_REPLY = (
-    "If my answer didn't solve your concern, tap \"Still need help?\" under it and an OSA staff member will "
+    "If my answer didn't solve your concern, tap \"Still need help?\" under it and a staff member will "
     "follow up. If it's about something else, tell me what it is in a sentence or two - I'll answer it, or "
-    "pass it to OSA staff if I can't."
+    "pass it to the office staff if I can't."
 )
 
 OTHER_PERSON_REPLY = (
@@ -115,12 +116,12 @@ OFF_TOPIC_REPLY = (
 
 UNCLEAR_REPLY = (
     "Sorry, I didn't quite get that. Could you rephrase your question? Tell me what it's about, and if I "
-    "can't answer it, I'll pass it to OSA staff."
+    "can't answer it, I'll pass it to the office staff."
 )
 
 DUPLICATE_TICKET_REPLY = (
-    "You already have an open ticket for this concern, so I didn't create a new one. An OSA staff member "
-    "will follow up there - you can check it below."
+    "You already have an open ticket for this concern, so I didn't create a new one. {staff} will follow "
+    "up there - you can check it below."
 )
 
 UNCLEAR_RESULT = {"detected_intent": UNCLEAR_INTENT, "reply": UNCLEAR_REPLY}
@@ -233,10 +234,12 @@ jokes, celebrities, general trivia, coding or homework-solving help, chit-chat a
 about the student's wellbeing, safety, harassment, bullying, mental health, finances for school, or \
 discipline is NEVER off_topic - use needs_staff.
 10. "needs_clarification" - plausibly a school or student-affairs concern, but too vague to know what help is \
-needed (e.g. "I have a problem with my grades", "paano yung requirements?", "help with my account"). Put up to \
+needed (e.g. "I have a problem with my grades", "paano yung requirements?", "help with my account"). A short \
+general how-to question about a common process that several listed FAQs cover - in any language - is this \
+type, never needs_staff: "Paano mag enroll?", "how to enroll dito sa USTP?", "paano kumuha ng ID?". Put up to \
 3 listed FAQs the student most likely means in candidate_intent_keywords (empty if none fit). Do NOT use this \
 if the student already explained a specific situation, or if ChatDesk's previous message already asked them \
-to clarify - use needs_staff instead.
+to clarify about the same thing - use needs_staff instead.
 11. "needs_staff" - everything else that needs a person: a specific school concern no listed FAQ answers, or \
 a request that needs staff action (documents, records corrections, appeals, account problems, reports of \
 incidents, personal cases). It is decided by the concern itself, never by the student asking for a ticket.
@@ -403,8 +406,13 @@ def _escalation_result(ticket_title=FALLBACK_TICKET_TITLE) -> dict:
     return {"detected_intent": ESCALATED_INTENT, "reply": ESCALATION_REPLY, "ticket_title": ticket_title}
 
 
+def staff_phrase(office) -> str:
+    return f"A staff member from the {office.name}" if office is not None else "A staff member"
+
+
 def duplicate_result(ticket) -> dict:
-    return {"detected_intent": DUPLICATE_TICKET_INTENT, "reply": DUPLICATE_TICKET_REPLY, "existing_ticket": ticket}
+    reply = DUPLICATE_TICKET_REPLY.format(staff=staff_phrase(ticket.office))
+    return {"detected_intent": DUPLICATE_TICKET_INTENT, "reply": reply, "existing_ticket": ticket}
 
 
 def _staff_result(message, ticket_title, open_tickets, duplicate_id=None) -> dict:

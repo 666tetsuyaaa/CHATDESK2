@@ -431,7 +431,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   };
 
   // "I still need help" on a ChatDesk answer: reopens that answer's ticket
-  // for OSA staff (same ticket code), right from the chat.
+  // for the office staff (same ticket code), right from the chat.
   const requestStaffFollowUp = async (ticketId: number) => {
     try {
       await axiosClient.post(`/tickets/${ticketId}/follow-up/`);

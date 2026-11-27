@@ -23,17 +23,16 @@ export default function TabsLayout() {
   // the tab bar's `color` arg, whose type (RN 0.88 ColorValue) the icon
   // library doesn't accept.
   const tabIconColor = (focused: boolean) => (focused ? colors.accentText : colors.textMuted);
-  // Active tab gets a soft tinted pill behind its icon (Material 3 / modern
-  // chat-app style) instead of relying on the tint color alone.
+  // Tab icon (the active tab's pill is tabBarActiveBackgroundColor below).
   const TabIcon = ({ name, focused, size }: { name: keyof typeof MaterialIcons.glyphMap; focused: boolean; size: number }) => (
     <View
       style={{
         width: 56,
-        height: 30,
-        borderRadius: 15,
+        height: 24,
+        borderRadius: 12,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: focused ? `${colors.accentText}1F` : "transparent",
+        backgroundColor: "transparent",
       }}
     >
       <MaterialIcons name={name} size={size - 2} color={tabIconColor(focused)} />
@@ -46,6 +45,10 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accentText,
         tabBarInactiveTintColor: colors.textMuted,
+        // The active tab's tinted pill covers both its icon and its label
+        // (testers found a pill behind the icon alone looked misplaced).
+        tabBarActiveBackgroundColor: `${colors.accentText}1F`,
+        tabBarItemStyle: { borderRadius: 18, marginHorizontal: width < 360 ? 2 : 8, marginBottom: 4, overflow: "hidden" },
         // Frosted glass: the bar floats over the screen (each tab screen
         // leaves room for it - see lib/tabBar.ts) and blurs what scrolls
         // behind it, under a mostly-opaque tint so the labels stay easy to
@@ -56,7 +59,7 @@ export default function TabsLayout() {
           backgroundColor: "transparent",
           borderTopColor: colors.border,
           elevation: 0,
-          paddingTop: 6,
+          paddingTop: 4,
           height: tabBarHeight,
           ...(isWebKeyboardOpen ? { display: "none" as const } : null),
         },

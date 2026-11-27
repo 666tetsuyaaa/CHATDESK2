@@ -55,7 +55,13 @@ export default function RegisterScreen() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCoursePickerOpen, setIsCoursePickerOpen] = useState(false);
-  const { register } = useAuth();
+  // Data Privacy Act consent, required before a code is sent.
+  const [hasConsented, setHasConsented] = useState(false);
+  // Step 2: the 6-digit code emailed to the student.
+  const [step, setStep] = useState<"details" | "code">("details");
+  const [code, setCode] = useState("");
+  const [codeInfo, setCodeInfo] = useState("");
+  const { register, requestSignupCode } = useAuth();
 
   // The keyboard's Next key moves through the boxes in order.
   const lastNameRef = useRef<TextInputInstance>(null);
@@ -86,6 +92,18 @@ export default function RegisterScreen() {
   const selectedCourseLabel = COURSE_OPTIONS.find((option) => option.value === course)?.label;
   const invalid = (field: string) => (fieldErrors[field] ? { borderColor: colors.errorRed } : null);
 
+  const details = () => ({
+    first_name: firstName.trim(),
+    last_name: lastName.trim(),
+    school_id: schoolId.trim(),
+    email: email.trim(),
+    password,
+    course,
+    privacy_consent: hasConsented,
+  });
+
+  // Step 1: check everything (the server checks the password rules and
+  // whether the email or School ID is taken), then email the code.
   const handleRegister = async () => {
     setErrorMessage("");
     const found: FieldErrors = {
@@ -95,26 +113,49 @@ export default function RegisterScreen() {
       email: validateEmail(email),
       password: validateNewPassword(password),
     };
+    if (!hasConsented) found.privacy_consent = "Please agree to the data privacy notice to continue.";
     setFieldErrors(found);
     if (hasErrors(found)) return;
 
     setIsSubmitting(true);
     try {
-      await register({
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
-        school_id: schoolId.trim(),
-        email: email.trim(),
-        password,
-        course,
-      });
-      router.replace("/");
+      const data = await requestSignupCode(details());
+      setCode(data.dev_code ?? "");
+      setCodeInfo(data.message);
+      setStep("code");
     } catch (error: any) {
       // Server-only rules (common password, email/ID already taken) land
       // under the field they belong to.
-      const { fields, general } = serverFieldErrors(error, "Unable to register right now.");
+      const { fields, general } = serverFieldErrors(error, "Unable to send the code right now.");
       setFieldErrors(fields);
       setErrorMessage(general ?? "");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Step 2: the code proves the email is real and theirs; then the account
+  // is created and they're logged in.
+  const handleCreateAccount = async () => {
+    setErrorMessage("");
+    if (!/^\d{6}$/.test(code.trim())) {
+      setFieldErrors({ code: "Enter the 6-digit code from your email." });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await register({ ...details(), code: code.trim() });
+      router.replace("/");
+    } catch (error: any) {
+      const { fields, general } = serverFieldErrors(error, "Unable to create your account right now.");
+      if (fields.code || Object.keys(fields).length === 0) {
+        setFieldErrors(fields);
+        setErrorMessage(general ?? "");
+      } else {
+        // A detail changed meanwhile (e.g. the email was taken): back to the form.
+        setFieldErrors(fields);
+        setStep("details");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -134,6 +175,53 @@ export default function RegisterScreen() {
         {/* Inside the scroll area, so the header and the form scroll as one
             page and the title never slides under the header. */}
         <AuthHeader />
+        {step === "code" ? (
+          <View style={styles.sheet}>
+            <Text style={styles.heading}>Check your email</Text>
+            <Text style={styles.subheading}>{codeInfo || `We sent a 6-digit code to ${email.trim()}.`} Enter it below to finish signing up.</Text>
+            <Text style={styles.label}>6-digit code</Text>
+            <TextInput
+              style={[styles.input, styles.codeInput, invalid("code")]}
+              placeholder="123456"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              textContentType="oneTimeCode"
+              maxLength={6}
+              value={code}
+              onChangeText={(value) => {
+                setCode(value.replace(/[^0-9]/g, ""));
+                if (fieldErrors.code) setFieldErrors((prev) => ({ ...prev, code: null }));
+              }}
+              returnKeyType="done"
+              onSubmitEditing={handleCreateAccount}
+              accessibilityLabel="6-digit code from your email"
+            />
+            <FieldError message={fieldErrors.code} />
+            {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+            <PressableScale
+              style={styles.button}
+              onPress={handleCreateAccount}
+              disabled={isSubmitting}
+              accessibilityRole="button"
+              accessibilityLabel="Create account"
+              accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+            >
+              {isSubmitting ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Create Account</Text>}
+            </PressableScale>
+            <PressableScale onPress={handleRegister} disabled={isSubmitting} accessibilityRole="button" accessibilityLabel="Send a new code" hitSlop={10}>
+              <Text style={[styles.signupText, styles.codeLink]}>Didn&apos;t get it? <Text style={styles.signupLink}>Send a new code</Text></Text>
+            </PressableScale>
+            <PressableScale
+              onPress={() => { setStep("details"); setErrorMessage(""); }}
+              accessibilityRole="button"
+              accessibilityLabel="Change my details"
+              hitSlop={10}
+            >
+              <Text style={styles.signupText}><Text style={styles.signupLink}>Change my details</Text></Text>
+            </PressableScale>
+          </View>
+        ) : (
         <View style={styles.sheet}>
           <Text style={styles.heading}>Sign up</Text>
           <Text style={styles.subheading}>Create your student account</Text>
@@ -203,7 +291,7 @@ export default function RegisterScreen() {
           <TextInput
             style={[styles.input, invalid("email")]}
             ref={emailRef}
-            placeholder="you@ustp.edu.ph"
+            placeholder="you@gmail.com"
             placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -252,6 +340,11 @@ export default function RegisterScreen() {
             </PressableScale>
           </View>
           <FieldError message={fieldErrors.password} />
+          {!fieldErrors.password ? (
+            <Text style={styles.hint}>
+              At least 8 characters, not only numbers. Avoid common passwords (like password123) and anything close to your name or email.
+            </Text>
+          ) : null}
 
           <Text style={styles.label}>Course</Text>
           <PressableScale pressedScale={0.98}
@@ -303,6 +396,28 @@ export default function RegisterScreen() {
             </Animated.View>
           </Modal>
 
+          <PressableScale
+            style={styles.consentRow}
+            onPress={() => {
+              setHasConsented((prev) => !prev);
+              if (fieldErrors.privacy_consent) setFieldErrors((prev) => ({ ...prev, privacy_consent: null }));
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: hasConsented }}
+            accessibilityLabel="I agree to the data privacy notice"
+          >
+            <MaterialIcons
+              name={hasConsented ? "check-box" : "check-box-outline-blank"}
+              size={22}
+              color={fieldErrors.privacy_consent ? colors.errorRed : hasConsented ? colors.accentText : colors.textMuted}
+            />
+            <Text style={styles.consentText}>
+              I agree that ChatDesk stores my name, email, course, School ID, and the questions I send, only to answer my
+              concerns, in line with the Data Privacy Act of 2012.
+            </Text>
+          </PressableScale>
+          <FieldError message={fieldErrors.privacy_consent} />
+
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
           <PressableScale
@@ -316,7 +431,7 @@ export default function RegisterScreen() {
             {isSubmitting ? (
               <ActivityIndicator color={colors.white} />
             ) : (
-              <Text style={styles.buttonText}>Sign Up</Text>
+              <Text style={styles.buttonText}>Send Verification Code</Text>
             )}
           </PressableScale>
 
@@ -331,6 +446,7 @@ export default function RegisterScreen() {
             </Text>
           </PressableScale>
         </View>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -345,7 +461,29 @@ const createStyles = (colors: ThemePalette) =>
       paddingHorizontal: 28,
       paddingTop: 28,
       paddingBottom: 32,
+      // On a computer the form stays a readable width, centered.
+      width: "100%",
+      maxWidth: 480,
+      alignSelf: "center",
     },
+    hint: {
+      fontSize: 12,
+      lineHeight: 17,
+      fontFamily: "Montserrat_400Regular",
+      color: colors.textMuted,
+      marginTop: -10,
+      marginBottom: 16,
+    },
+    consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 8 },
+    consentText: {
+      flex: 1,
+      fontSize: 12,
+      lineHeight: 17,
+      fontFamily: "Montserrat_400Regular",
+      color: colors.textSecondary,
+    },
+    codeInput: { fontSize: 22, letterSpacing: 8, textAlign: "center" },
+    codeLink: { marginBottom: 14 },
     heading: {
       fontSize: 24,
       fontFamily: "PlusJakartaSans_700Bold",
