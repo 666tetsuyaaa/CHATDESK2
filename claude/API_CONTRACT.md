@@ -544,6 +544,16 @@ always posted under their own office (the "office" field is ignored for
 them), and they can edit or delete only their own office's (403 otherwise).
 The Super Admin may set "office" to any office id or null.
 
+# Office hours (OFFICE_OPEN_HOUR 8, OFFICE_CLOSE_HOUR 17, OFFICE_WORK_DAYS
+# "0,1,2,3,4,5" = Mon-Sat, Manila time): an escalated or repeat-ticket reply
+# made outside them ends with "
+
+Our offices are open 8:00 AM to 5:00 PM,
+# Monday to Saturday, so a staff member will likely reply tomorrow." (or
+# "later today, once the office opens at 8:00 AM" / "on Monday"). POST
+# /tickets/{id}/follow-up/ also returns "office_hours_note" (that sentence,
+# or null during office hours). Holidays are not known.
+
 # Escalation reply wording: "{staff} will review it..." where {staff} is
 # "A staff member from the <office name>" when the ticket has an office, else
 # "A staff member". The same applies to the repeat-ticket reply.

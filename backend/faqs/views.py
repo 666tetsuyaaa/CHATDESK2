@@ -56,10 +56,11 @@ class PopularFaqListView(APIView):
     """GET /api/v1/faqs/popular/ - any authenticated user. The FAQs students
     ask about most, ranked by how many chats the AI answered with each one
     (escalated chats don't count - they matched no FAQ). Padded with the
-    newest FAQs when there isn't enough chat history yet. ?office= narrows
-    to that office's FAQs plus uncategorized ones, the same pool the chat
-    classifier uses, so a suggestion is always answerable under that office.
-    ?limit= defaults to 3, max 10."""
+    newest FAQs when there isn't enough chat history yet. ?office= shows
+    that office's own FAQs; general FAQs (no office) only fill in when the
+    office has fewer than ?limit= of its own - otherwise the most-asked
+    general questions would show under every office. ?limit= defaults to 3,
+    max 10."""
 
     permission_classes = [permissions.IsAuthenticated]
 
@@ -72,9 +73,22 @@ class PopularFaqListView(APIView):
         faqs = Faq.objects.only("faq_id", "intent_keyword", "question_text", "created_at")
         office = id_param(request.query_params, "office")
         if office:
-            faqs = faqs.filter(Q(office_id=office) | Q(office__isnull=True))
-        faqs_by_keyword = {faq.intent_keyword: faq for faq in faqs.order_by("-created_at")}
+            # The office's own FAQs first, then general ones to fill up.
+            pools = [faqs.filter(office_id=office), faqs.filter(office__isnull=True)]
+        else:
+            pools = [faqs]
+        ranked = []
+        for pool in pools:
+            if len(ranked) >= limit:
+                break
+            ranked += self.most_asked(pool, limit - len(ranked))
 
+        return Response([{"faq_id": faq.faq_id, "question_text": faq.question_text} for faq in ranked])
+
+    @staticmethod
+    def most_asked(faqs, limit):
+        """Up to `limit` FAQs, most answered first, padded with the newest."""
+        faqs_by_keyword = {faq.intent_keyword: faq for faq in faqs.order_by("-created_at")}
         ask_counts = (
             InquiryLog.objects.filter(is_escalated=False, detected_intent__in=faqs_by_keyword.keys())
             .values("detected_intent")
@@ -87,8 +101,7 @@ class PopularFaqListView(APIView):
                 break
             if faq not in ranked:
                 ranked.append(faq)
-
-        return Response([{"faq_id": faq.faq_id, "question_text": faq.question_text} for faq in ranked])
+        return ranked
 
 
 class FaqDetailView(generics.RetrieveUpdateDestroyAPIView):
