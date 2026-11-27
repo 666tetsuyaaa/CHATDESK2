@@ -20,6 +20,7 @@ from .models import (
     overdue_filter,
 )
 from .notifications import notify_staff_message, notify_ticket_answered
+from .office_hours import office_hours_note
 from .serializers import (
     TicketCreateSerializer,
     TicketFollowUpSerializer,
@@ -243,7 +244,7 @@ class TicketFollowUpView(APIView):
                 return Response(
                     {
                         "error": "validation_error",
-                        "message": "This ticket is already with OSA staff.",
+                        "message": "This ticket is already with the office staff.",
                         "details": {},
                     },
                     status=http_status.HTTP_400_BAD_REQUEST,
@@ -263,7 +264,12 @@ class TicketFollowUpView(APIView):
             ticket.waiting_since = ticket.reopened_at
             ticket.save()
 
-        return Response(TicketSerializer(ticket).data, status=http_status.HTTP_200_OK)
+        # office_hours_note: when staff will likely reply, if the offices are
+        # closed right now (null during office hours). The chat shows it.
+        return Response(
+            {**TicketSerializer(ticket).data, "office_hours_note": office_hours_note()},
+            status=http_status.HTTP_200_OK,
+        )
 
 
 def take_over_ai_ticket(ticket):

@@ -59,6 +59,33 @@ class PopularFaqTests(BaseAPITestCase):
         self.assertEqual(len(data), 3)
         self.assertEqual(data[0]["question_text"], "Question c_faq?")
 
+    def test_office_shows_its_own_faqs_not_popular_general_ones(self):
+        from offices.models import Office
+        student = self.make_user("student@example.com")
+        reg, _ = Office.objects.get_or_create(code="REG", defaults={"name": "Registrar"})
+        aso, _ = Office.objects.get_or_create(code="ASO", defaults={"name": "Admission and Scholarship Office"})
+        for keyword in ("gen_a", "gen_b", "gen_c"):  # general FAQs, asked a lot
+            Faq.objects.create(intent_keyword=keyword, question_text=f"{keyword}?", answer_content="A long enough answer.", category="General")
+            for _ in range(5):
+                InquiryLog.objects.create(user=student, user_message="x", detected_intent=keyword, chatbot_response="y")
+        for keyword in ("reg_a", "reg_b", "reg_c", "reg_d"):
+            Faq.objects.create(intent_keyword=keyword, question_text=f"{keyword}?", answer_content="A long enough answer.", category="General", office=reg)
+        InquiryLog.objects.create(user=student, user_message="x", detected_intent="reg_d", chatbot_response="y")
+        Faq.objects.create(intent_keyword="aso_a", question_text="aso_a?", answer_content="A long enough answer.", category="General", office=aso)
+        client = self.client_for(student)
+
+        reg_list = [f["question_text"] for f in client.get("/api/v1/faqs/popular/", {"office": reg.pk}).data]
+        self.assertEqual(len(reg_list), 3)
+        self.assertTrue(all(q.startswith("reg_") for q in reg_list), reg_list)
+        self.assertEqual(reg_list[0], "reg_d?")  # the office's most asked first
+        # An office with only one FAQ is filled up with the most-asked general ones.
+        aso_list = [f["question_text"] for f in client.get("/api/v1/faqs/popular/", {"office": aso.pk}).data]
+        self.assertEqual(aso_list[0], "aso_a?")
+        self.assertEqual(len(aso_list), 3)
+        # No office: the most asked overall.
+        all_list = [f["question_text"] for f in client.get("/api/v1/faqs/popular/").data]
+        self.assertEqual(set(all_list), {"gen_a?", "gen_b?", "gen_c?"})
+
     def test_intent_keyword_must_have_no_spaces(self):
         superadmin = self.client_for(self.make_user("super@example.com", role=User.Role.SUPERADMIN))
         response = superadmin.post("/api/v1/faqs/", faq_payload(intent_keyword="lost school id"), format="json")

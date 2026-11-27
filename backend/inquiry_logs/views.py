@@ -10,12 +10,13 @@ from rest_framework.views import APIView
 
 from config.query_params import date_param, id_param, office_param
 from faqs.models import Faq
+from tickets.office_hours import with_office_hours_note
 from tickets.services import create_ai_answered_ticket, create_ticket_from_log
 from users.colleges import filter_by_college
 from users.models import User
 from users.permissions import IsOfficeStaff, IsStudent
 
-from .models import ESCALATED_INTENT, InquiryLog
+from .models import DUPLICATE_TICKET_INTENT, ESCALATED_INTENT, InquiryLog
 from .serializers import ChatAskSerializer, InquiryLogFeedbackSerializer, InquiryLogSerializer
 from .services import (
     MORE_QUESTIONS_NOTE, answer_message, duplicate_result, exact_repeat_ticket, format_turns, staff_phrase,
@@ -98,6 +99,9 @@ class ChatAskView(APIView):
 
         if result["detected_intent"] == ESCALATED_INTENT:
             result = {**result, "reply": result["reply"].format(staff=staff_phrase(office))}
+        if result["detected_intent"] in (ESCALATED_INTENT, DUPLICATE_TICKET_INTENT):
+            # Sent to staff outside office hours: say when a reply is likely.
+            result = {**result, "reply": with_office_hours_note(result["reply"])}
         log = InquiryLog.objects.create(
             user=user,
             office=office,

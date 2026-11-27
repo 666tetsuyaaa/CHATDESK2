@@ -30,6 +30,9 @@ export type ChatMessage = {
   // True when the ticket is just the record of a ChatDesk answer (not with
   // staff) - the student can still ask for staff follow-up on it.
   ticketAiResolved?: boolean;
+  // After "Still need help?" outside office hours: when staff will likely
+  // reply (from the server). Not saved to History.
+  officeHoursNote?: string | null;
   // FAQ questions offered when the bot asks the student to clarify.
   suggestions?: string[];
   // When one message asked several things: the question this reply answers
@@ -433,14 +436,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   // "I still need help" on a ChatDesk answer: reopens that answer's ticket
   // for the office staff (same ticket code), right from the chat.
   const requestStaffFollowUp = async (ticketId: number) => {
+    let officeHoursNote: string | null = null;
     try {
-      await axiosClient.post(`/tickets/${ticketId}/follow-up/`);
+      const { data } = await axiosClient.post(`/tickets/${ticketId}/follow-up/`);
+      officeHoursNote = typeof data?.office_hours_note === "string" ? data.office_hours_note : null;
     } catch (error: any) {
       // Already with staff (e.g. requested from the Tickets tab) - fine.
       if (error.response?.status !== 400) return false;
     }
     setMessages((prev) =>
-      prev.map((m) => (m.ticketId === ticketId ? { ...m, ticketAiResolved: false } : m))
+      prev.map((m) => (m.ticketId === ticketId ? { ...m, ticketAiResolved: false, officeHoursNote } : m))
     );
     return true;
   };

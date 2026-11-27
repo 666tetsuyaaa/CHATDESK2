@@ -238,6 +238,11 @@ FAQ_MATCH_MARGIN = config("FAQ_MATCH_MARGIN", default=0.10, cast=float)
 # A staff ticket still waiting for staff after this many days is flagged
 # Overdue and listed in the daily reminder (send_overdue_reminders).
 TICKET_OVERDUE_DAYS = config("TICKET_OVERDUE_DAYS", default=2, cast=int)
+# Office hours (Manila time): a ticket made outside them tells the student
+# when staff will likely reply (tickets/office_hours.py). Days: 0 = Monday.
+OFFICE_OPEN_HOUR = config("OFFICE_OPEN_HOUR", default=8, cast=int)
+OFFICE_CLOSE_HOUR = config("OFFICE_CLOSE_HOUR", default=17, cast=int)
+OFFICE_WORK_DAYS = [int(d) for d in config("OFFICE_WORK_DAYS", default="0,1,2,3,4,5").split(",") if d.strip()]
 # Linked in the daily reminder email, e.g. https://admin.chatdesk.example.
 ADMIN_DASHBOARD_URL = config("ADMIN_DASHBOARD_URL", default="").rstrip("/")
 

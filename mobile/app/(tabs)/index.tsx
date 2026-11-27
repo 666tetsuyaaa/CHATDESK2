@@ -726,6 +726,9 @@ export default function StudentChatScreen() {
                         {item.canRate ? (
                           <Text style={styles.ticketRowHint}>Sent to the office staff - they&apos;ll reply in your Tickets.</Text>
                         ) : null}
+                        {item.officeHoursNote ? (
+                          <Text style={styles.ticketRowHint}>{item.officeHoursNote}</Text>
+                        ) : null}
                         <Pressable
                           style={({ pressed }) => [styles.viewTicketButton, pressed && styles.viewTicketButtonPressed]}
                           onPress={() => {
