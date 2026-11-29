@@ -1,0 +1,247 @@
+[
+  {
+    "intent_keyword": "forgot_prisms_password_reset",
+    "question_text": "I forgot my PRISMS password. How do I reset it?",
+    "answer_content": "On the PRISMS login page, click the forgot password link and enter your email address to reset your password. If that doesn't work, contact the Digital Transformation Office (DTO) through the official USTP Helpdesk.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "log_ustep",
+    "question_text": "I can't log in to USTeP. What should I do?",
+    "answer_content": "Check your student ID and password, and try resetting your password on the USTeP Forgotten Password page using your username or registered email. If your credentials are correct but access is still denied, contact the Digital Transformation Office (DTO) and ask for an account status and enrollment synchronization check.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "subjects_missing_ustep",
+    "question_text": "One of my subjects is missing in USTeP. Why?",
+    "answer_content": "Your enrollment may not be reflected in USTeP yet, because subjects are added from your enrollment records. Verify your enrollment, then contact the appropriate academic office or the Digital Transformation Office (DTO) if the subject is still missing.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "courses_ustep",
+    "question_text": "I have no courses in USTeP. Why?",
+    "answer_content": "Your enrollment may not be reflected in USTeP yet, because courses are added from your enrollment records. Verify your enrollment, then contact the appropriate academic office or the Digital Transformation Office (DTO) if your courses are still missing.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "prisms_account_not_activated",
+    "question_text": "Why is my PRISMS account not activated yet?",
+    "answer_content": "Check your registered email, including the spam folder, for the account verification instructions. If no email arrives, contact the Digital Transformation Office (DTO) for assistance.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "prisms_wrong_username_password",
+    "question_text": "Why does PRISMS say my username or password is incorrect?",
+    "answer_content": "Check your username and password, make sure Caps Lock is off, and remove any extra spaces. If it still fails, use the password recovery option on the PRISMS login page or contact the Digital Transformation Office (DTO).",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "prisms_change_password",
+    "question_text": "Can I change my PRISMS password?",
+    "answer_content": "Yes. New students replace their temporary password with a new one during the initial enrollment process.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "prisms_account_deactivated",
+    "question_text": "What should I do if my PRISMS account is deactivated or inaccessible?",
+    "answer_content": "Contact the Digital Transformation Office (DTO) and ask for an account status check. Give your student number, campus, and a description of the problem.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "prisms_enrollment_tab_unavailable",
+    "question_text": "Why can't I access the Enrollment tab in PRISMS?",
+    "answer_content": "Your student profile may be incomplete. Complete any missing details in your profile, then try the Enrollment tab again.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "prisms_account_not_found",
+    "question_text": "What should I do if I can't find my student account in PRISMS?",
+    "answer_content": "Check your student number and enrollment information. If your account is still missing, contact the Digital Transformation Office (DTO) for account verification.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_default_login",
+    "question_text": "What is the default username and password for a new eClearance account?",
+    "answer_content": "According to a USTP Digital Transformation announcement for freshmen dated September 2, 2026, your ID number is used as both the username and the initial password.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_cannot_log_in",
+    "question_text": "Why can't I log in to my eClearance account?",
+    "answer_content": "Make sure your account has already been created and activated. If the current advisory for your campus says to use your ID number, try your ID number as both the username and password.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_forgot_password",
+    "question_text": "What should I do if I forgot my eClearance password?",
+    "answer_content": "Contact the Digital Transformation Office (DTO) through the official USTP Helpdesk and ask for password recovery or an authorized password reset.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_not_activated",
+    "question_text": "My eClearance account is not activated. What should I do?",
+    "answer_content": "Check the official USTP announcements for your campus. If accounts have already been released and yours still isn't active, contact the Digital Transformation Office (DTO) for verification.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_pending_liabilities",
+    "question_text": "Why does my eClearance show pending liabilities?",
+    "answer_content": "An office has tagged you with an outstanding requirement. Check which offices tagged you, then coordinate directly with each of them to settle it.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_visit_every_office",
+    "question_text": "Do I need to visit every office to complete my eClearance?",
+    "answer_content": "No. You generally need to visit only the offices that have tagged you.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_not_enrolled",
+    "question_text": "Can I use eClearance if I am not enrolled this semester?",
+    "answer_content": "A USTP Registrar advisory (Claveria campus) says students who are not enrolled in the current semester go through manual clearance processing. Confirm the procedure for your campus with the Registrar.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_status_not_updating",
+    "question_text": "What should I do if my eClearance status does not update?",
+    "answer_content": "Contact the office responsible for the pending requirement. If that office has already cleared you but the system still hasn't changed, contact the Digital Transformation Office (DTO).",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "eclearance_records_missing",
+    "question_text": "What should I do if I can't see my clearance records?",
+    "answer_content": "Verify your student account, then contact the Digital Transformation Office (DTO) if your records are still unavailable.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "ustep_forgot_username",
+    "question_text": "What if I can't remember my USTeP username?",
+    "answer_content": "Try the username linked to your student account. If that doesn't work, contact the Digital Transformation Office (DTO) for account verification.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "ustep_change_password",
+    "question_text": "Can I change my USTeP password?",
+    "answer_content": "Yes. Use the password options after you log in. If you can't log in, use the USTeP Forgotten Password page.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "ustep_account_suspended",
+    "question_text": "What should I do if my USTeP account is suspended or deactivated?",
+    "answer_content": "Contact the Digital Transformation Office (DTO) and ask for an account status check. Give your student ID, campus, and registered email.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "ustep_reset_email_not_received",
+    "question_text": "Why didn't I receive the USTeP password reset email?",
+    "answer_content": "Check your inbox, spam, and junk folders, and make sure you entered your registered email address. If the email still doesn't arrive, contact the Digital Transformation Office (DTO).",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "ustep_learning_materials_unavailable",
+    "question_text": "Why can't I access my learning materials in USTeP?",
+    "answer_content": "Check your internet connection and make sure you are enrolled in the correct course. If the materials are still unavailable, contact your instructor or the Digital Transformation Office (DTO).",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "ustep_error_after_login",
+    "question_text": "What should I do if USTeP shows an error after I log in?",
+    "answer_content": "Write down the error message and take a screenshot, then report it to the Digital Transformation Office (DTO) through the official USTP Helpdesk.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_old_cannot_access",
+    "question_text": "What should I do if I can't access my old student account?",
+    "answer_content": "Contact the Digital Transformation Office (DTO) and ask for an account status check. Give your student number and registered email.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_disabled",
+    "question_text": "What should I do if my account was disabled?",
+    "answer_content": "Ask the Digital Transformation Office (DTO) to check why your account was deactivated and whether it can be reactivated.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_forgot_new_password",
+    "question_text": "I changed my password but forgot the new one. What should I do?",
+    "answer_content": "Use the system's password recovery feature, or ask the Digital Transformation Office (DTO) for help.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_two_accounts",
+    "question_text": "What should I do if I accidentally created two accounts?",
+    "answer_content": "Contact the Digital Transformation Office (DTO) to confirm which account is officially linked to your student record.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_student_number_not_recognized",
+    "question_text": "Why is my student number not recognized?",
+    "answer_content": "Verify your student number and enrollment record with the Registrar. If the problem continues, contact the Digital Transformation Office (DTO).",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_works_one_device_only",
+    "question_text": "My account works on one device but not on another. What should I do?",
+    "answer_content": "Try another browser and clear your browser cache, then check whether the problem continues.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_error_after_login",
+    "question_text": "What should I do if I get an error after logging in to a USTP system?",
+    "answer_content": "Write down the error message and take a screenshot, then send it to the Digital Transformation Office (DTO) for investigation.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_returning_student_access",
+    "question_text": "I am a returning student and can't access my account. What should I do?",
+    "answer_content": "Ask the Registrar to verify your current student status, and ask the Digital Transformation Office (DTO) to check your account status.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_transfer_campus",
+    "question_text": "What happens to my account if I transfer to another campus?",
+    "answer_content": "Contact the Digital Transformation Office (DTO) to verify your campus assignment and account records.",
+    "category": "General",
+    "office_code": null
+  },
+  {
+    "intent_keyword": "account_someone_else_accessed",
+    "question_text": "What should I do if someone else accessed my account?",
+    "answer_content": "Immediately ask the Digital Transformation Office (DTO) for account security assistance and a password reset. Never share your password with anyone.",
+    "category": "General",
+    "office_code": null
+  }
+]
