@@ -2078,7 +2078,7 @@
   {
     "intent_keyword": "forgot_prisms_password_reset",
     "question_text": "I forgot my PRISMS password. How do I reset it?",
-    "answer_content": "On the PRISMS login page, click the forgot password link and enter your email address to reset your password.",
+    "answer_content": "On the PRISMS login page, click the forgot password link and enter your email address to reset your password. If that doesn't work, contact the Digital Transformation Office (DTO) through the official USTP Helpdesk.",
     "category": "General",
     "office_code": null,
     "document_no": "184",
@@ -2150,7 +2150,7 @@
   {
     "intent_keyword": "subjects_missing_ustep",
     "question_text": "One of my subjects is missing in USTeP. Why?",
-    "answer_content": "A 2020 memo says the Digital Transformation Project (DTP) team links USTeP with PRISM so students and faculty are automatically registered to their assigned courses, and that the DTP assists with USTeP concerns. It does not give steps for fixing a missing subject.",
+    "answer_content": "Your enrollment may not be reflected in USTeP yet, because subjects are added from your enrollment records. Verify your enrollment, then contact the appropriate academic office or the Digital Transformation Office (DTO) if the subject is still missing.",
     "category": "General",
     "office_code": null,
     "document_no": "191",
@@ -2162,7 +2162,7 @@
   {
     "intent_keyword": "log_ustep",
     "question_text": "I can't log in to USTeP. What should I do?",
-    "answer_content": "Try resetting your password on the Forgotten Password page using your username or email address. No published source lists USTeP login errors or fixes.",
+    "answer_content": "Check your student ID and password, and try resetting your password on the USTeP Forgotten Password page using your username or registered email. If your credentials are correct but access is still denied, contact the Digital Transformation Office (DTO) and ask for an account status and enrollment synchronization check.",
     "category": "General",
     "office_code": null,
     "document_no": "192",
@@ -2174,7 +2174,7 @@
   {
     "intent_keyword": "courses_ustep",
     "question_text": "I have no courses in USTeP. Why?",
-    "answer_content": "A 2020 memo says the Digital Transformation Project team links USTeP with PRISM so students are automatically registered to their assigned courses, and that the team assists with USTeP concerns. It does not give steps for fixing this.",
+    "answer_content": "Your enrollment may not be reflected in USTeP yet, because courses are added from your enrollment records. Verify your enrollment, then contact the appropriate academic office or the Digital Transformation Office (DTO) if your courses are still missing.",
     "category": "General",
     "office_code": null,
     "document_no": "193",
